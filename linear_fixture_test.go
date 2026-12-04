@@ -38,17 +38,14 @@ func TestLinearEncoderFixtures(t *testing.T) {
 				continue
 			}
 			t.Run(c.ID, func(t *testing.T) {
-				switch c.ID {
-				case "s25-svg-guards-only", "s25-plus-svg-empty", "i25-svg-guards-only", "i25-plus-svg-empty":
-					t.Skip("pending fixture sync for deliberate empty-input rejection")
-				}
 				typ, err := ParseType1D(c.Input.Type)
 				if err != nil {
 					t.Fatal(err)
 				}
 				b, err := (Generator1D{}).Encode(c.Input.Code, typ)
 				switch c.ID {
-				case "ean2-svg-overlong-parity", "ean13-svg-longer-keeps-first-13", "ean8-svg-longer-keeps-first-8", "upca-svg-longer-keeps-first-12", "upce-svg-long-rightmost-6":
+				case "s25-svg-guards-only", "s25-plus-svg-empty", "i25-svg-guards-only", "i25-plus-svg-empty",
+					"ean2-svg-overlong-parity", "ean13-svg-longer-keeps-first-13", "ean8-svg-longer-keeps-first-8", "upca-svg-longer-keeps-first-12", "upce-svg-long-rightmost-6":
 					if !errors.Is(err, ErrInvalidCode) {
 						t.Fatalf("expected invalid code, got %v", err)
 					}
