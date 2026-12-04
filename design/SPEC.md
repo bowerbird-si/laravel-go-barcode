@@ -169,17 +169,44 @@ one single-module termination bar. Bars fill the full height.
 Observed PHP behaviour: the input is uppercased first, so `a` and `A` encode identically, and `0x0B`
 cannot be encoded. Section 9 lists both as deliberate differences.
 
-**S25, S25+** — Industrial 2 of 5. Input is digits only; any other byte fails with the numeric hint.
-The start is 8 modules wide and the stop is 7. Each digit takes 14 modules. `S25+` appends the
-weighted modulo-10 check digit (odd positions weighted 3, even positions weighted 1, counting the
-first digit as position 1) to the data before padding. When the number of digits is odd, one `0` is
-added in front so that digits pair up. Bars fill the full height.
+**Standard and Interleaved 2 of 5.** Input is digits only. Any other byte fails with the numeric hint.
+`S25+` and `I25+` append the weighted modulo-10 check digit (odd positions weighted 3, even positions
+weighted 1, counting the first digit as position 1). In all four types, a leading zero makes an odd
+digit count even after the check digit is added, if applicable.
 
-**I25, I25+** — ISO/IEC 16390. Input is digits only; any other byte fails with the numeric hint.
-`I25+` appends the weighted modulo-10 check digit (same weights as `S25+`). When the number of digits
-is odd, one `0` is added in front. Digits are encoded in pairs, the first of a pair as bars and the
-second as the interleaved spaces, between the standard start pattern (4 narrow elements) and stop
-pattern (wide bar, narrow space, narrow bar). Bars fill the full height.
+The sequences below give widths in modules, from left to right, alternating bar and space
+and starting with a bar. They were measured from the SVG rectangle widths and positions and
+the overall SVG width at one pixel per module. All bars are full height.
+
+**S25 and S25+.** The start is `2, 1, 2, 1, 1, 1` (8 modules). The stop is
+`2, 1, 1, 1, 2` (7 modules) and ends at the right edge of the symbol. Each digit takes
+14 modules and has three 1-module bars and two 3-module bars. Each bar is followed by a
+1-module space, including the last bar of each digit. That final space is the entire gap
+before the next digit or the stop. The narrow-to-wide ratio is 1:3 in the data and 1:2 in
+the guards. All ten digit patterns and their spacing match Zint's Industrial 2 of 5.
+Zint uses 3-module bars in the corresponding guard positions, giving 10-module start and
+9-module stop patterns. [Zint Industrial 2 of 5 reference][zint-industrial]
+
+**I25 and I25+.** The start is `1, 1, 1, 1` (4 modules). The stop is `2, 1, 1, 1`
+(5 modules). The visible stop consists of a 2-module bar, a 1-module space and a 1-module
+bar. The final 1-module blank is part of the stop and counts toward the symbol width even
+with zero padding. Each digit pair has 14 modules. The first digit gives five bars and the
+second gives the five alternating spaces, with three narrow and two wide elements per digit.
+The wide data bars, wide data spaces and first stop bar all measure 2 modules, so the
+narrow-to-wide ratio is 1:2 throughout. The wide positions for each digit match Zint's
+Interleaved 2 of 5, which uses a 1:3 ratio. The pairs are consecutive with no extra gap.
+[Zint Interleaved 2 of 5 reference][zint-interleaved]
+
+Empty `S25` and `I25` consist of the start and stop only, for widths of 15 and 9 modules
+respectively. Empty `S25+` and `I25+` encode `00` between the same guards. The check digit is
+zero and the leading zero makes the digit count even.
+
+PHP dispatches only `S25`, `S25+`, `I25` and `I25+` in this family. Matrix, IATA, Data
+Logic, ITF-14, Leitcode and Identcode have no separate types. The unsupported-type fixtures
+also pin rejection of Zint's separate Industrial name `C25IND` and the shorthand `ITF`.
+
+[zint-industrial]: https://github.com/zint/zint/blob/0ae2739546f26b93eb292930e83fe3d2a45f6326/backend/2of5.c
+[zint-interleaved]: https://github.com/zint/zint/blob/0ae2739546f26b93eb292930e83fe3d2a45f6326/backend/2of5inter.c
 
 **C128** — ISO/IEC 15417, automatic subset selection. Input bytes `0x00`–`0x7F` are data; bytes `0xF1`,
 `0xF2`, `0xF3`, `0xF4` are FNC1, FNC2, FNC3, FNC4; every other byte fails with the Code 128 hint. The
@@ -998,8 +1025,8 @@ the result.
   `design/decisions/0001-keep-data-the-caller-can-read.md` was accepted by the OSS Orchestrator. The
   Go API design was reviewed with `claude-opus-5-5`; the specification was reviewed twice with Codex
   `gpt-6.2-sol` and corrected after each review.
-- **Pending: fixture sync.** The fixtures of `bowerbird-si/laravel-rust-barcode` will be taken with
-  `scripts/kit parity sync` once that repository publishes them.
+- **2026-12-04 — Spec writer follow-up:** Measured the 2-of-5 runs from public PHP SVG output and pinned them in the shared fixtures.
+  Synced the Rust owner's fixture set with `scripts/kit parity sync`.
 - **2026-12-04, implementer (session 2, Go, GIN-3170, started).** Working from this specification,
   its decision record and the synced fixture outputs. This session has never read the PHP source,
   its tests or its bundled libraries.
