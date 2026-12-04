@@ -12,8 +12,8 @@ url = "https://github.com/milon/barcode"
 [fixtures]
 # The fixtures come from their owner, another port of the same package. `scripts/kit parity sync`
 # copies them into `path` and copies the owner's count here; the owner's ability ids are shared.
-count = 0
-source = "github.com/bowerbird-si/laravel-rust-barcode@0000000000000000000000000000000000000000:conformance/fixtures"
+count = 181
+source = "github.com/bowerbird-si/laravel-rust-barcode@9b88968732219eaf749b0b9eb626345d36ed0dd9:conformance/fixtures"
 path = "testdata/conformance"
 
 [parity]
@@ -22,3 +22,435 @@ verified = 2026-12-04
 
 # The ability rows come from the owner: `scripts/kit parity sync` adds them as planned rows. Set each
 # row's status and tests for this port; the ids stay the owner's.
+
+[[ability]]
+id = "1d.c39"
+upstream = "DNS1D type C39 (Code 39)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "1d.c39_plus"
+upstream = "DNS1D type C39+ (Code 39 with mod-43 checksum)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.c39e"
+upstream = "DNS1D type C39E (Code 39 Extended)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.c39e_plus"
+upstream = "DNS1D type C39E+ (Code 39 Extended with checksum)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.c93"
+upstream = "DNS1D type C93 (Code 93)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.s25"
+upstream = "DNS1D type S25 (Standard 2 of 5)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.s25_plus"
+upstream = "DNS1D type S25+ (Standard 2 of 5 with checksum)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.i25"
+upstream = "DNS1D type I25 (Interleaved 2 of 5)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.i25_plus"
+upstream = "DNS1D type I25+ (Interleaved 2 of 5 with checksum)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.c128"
+upstream = "DNS1D type C128 (Code 128, automatic code sets A/B/C)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "1d.c128a"
+upstream = "DNS1D type C128A (Code 128 code set A)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.c128b"
+upstream = "DNS1D type C128B (Code 128 code set B)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.c128c"
+upstream = "DNS1D type C128C (Code 128 code set C)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.gs1_128"
+upstream = "DNS1D type GS1-128 (parenthesized application identifiers)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.ean2"
+upstream = "DNS1D type EAN2 (2-digit add-on)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.ean5"
+upstream = "DNS1D type EAN5 (5-digit add-on)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.ean8"
+upstream = "DNS1D type EAN8"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.ean13"
+upstream = "DNS1D type EAN13"
+status = "planned"
+core = true
+
+[[ability]]
+id = "1d.upca"
+upstream = "DNS1D type UPCA"
+status = "planned"
+core = true
+
+[[ability]]
+id = "1d.upce"
+upstream = "DNS1D type UPCE"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.msi"
+upstream = "DNS1D type MSI"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.msi_plus"
+upstream = "DNS1D type MSI+ (modulo-11 checksum)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.postnet"
+upstream = "DNS1D type POSTNET"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.planet"
+upstream = "DNS1D type PLANET"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.rms4cc"
+upstream = "DNS1D type RMS4CC (Royal Mail 4-state)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.kix"
+upstream = "DNS1D type KIX"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.imb"
+upstream = "DNS1D type IMB (Intelligent Mail barcode)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.codabar"
+upstream = "DNS1D type CODABAR"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.code11"
+upstream = "DNS1D type CODE11"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.pharma"
+upstream = "DNS1D type PHARMA (Pharmacode)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.pharma2t"
+upstream = "DNS1D type PHARMA2T (two-track Pharmacode)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "2d.qrcode"
+upstream = "DNS2D type QRCODE and QRCODE,L|M|Q|H"
+status = "planned"
+core = true
+
+[[ability]]
+id = "2d.datamatrix"
+upstream = "DNS2D type DATAMATRIX"
+status = "planned"
+core = true
+
+[[ability]]
+id = "2d.pdf417"
+upstream = "DNS2D type PDF417 and PDF417,aspect,ecc"
+status = "planned"
+core = true
+
+[[ability]]
+id = "2d.pdf417.macro"
+upstream = "DNS2D type PDF417,aspect,ecc,total,index,file-id,o0..o6 (Macro PDF417)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.output.svg"
+upstream = "DNS1D::getBarcodeSVG(code, type, w = 2, h = 30, color = 'black', showCode = true, inline = false)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "1d.output.svg.inline"
+upstream = "DNS1D::getBarcodeSVG(..., inline = true) omits the XML declaration and doctype"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.output.html"
+upstream = "DNS1D::getBarcodeHTML(code, type, w = 2, h = 30, color = 'black', showCode = 0)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "1d.output.png"
+upstream = "DNS1D::getBarcodePNG(code, type, w, h, color, showCode, bgcolor) returns base64"
+status = "planned"
+core = true
+
+[[ability]]
+id = "1d.output.png_path"
+upstream = "DNS1D::getBarcodePNGPath(..., filename = null)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.output.png_uri"
+upstream = "DNS1D::getBarcodePNGUri(code, type, w, h, color)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.output.jpg"
+upstream = "DNS1D::getBarcodeJPG(code, type, w, h, color, showCode) returns base64"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.output.jpg_path"
+upstream = "DNS1D::getBarcodeJPGPath(..., filename = null)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.output.jpg_uri"
+upstream = "DNS1D::getBarcodeJPGUri(code, type, w, h, color)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.hri.default"
+upstream = "1D human-readable code under the bars (showCode, non-EAN/UPC)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.hri.ean_upc"
+upstream = "Retail EAN-8, EAN-13, UPC-A and UPC-E layout: taller guard bars and split digits"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.padding"
+upstream = "DNS1D::setPadding / getPadding (quiet zone)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.bgcolor"
+upstream = "DNS1D::getBarcodePNG bgcolor (transparent by default)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "2d.output.svg"
+upstream = "DNS2D::getBarcodeSVG(code, type, w = 3, h = 3, color = 'black')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "2d.output.html"
+upstream = "DNS2D::getBarcodeHTML(code, type, w = 10, h = 10, color = 'black')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "2d.output.png"
+upstream = "DNS2D::getBarcodePNG(code, type, w, h, color, bgcolor) returns base64"
+status = "planned"
+core = true
+
+[[ability]]
+id = "2d.output.png_path"
+upstream = "DNS2D::getBarcodePNGPath(..., filename = null)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "2d.output.png_uri"
+upstream = "DNS2D::getBarcodePNGUri(code, type, w, h, color)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "2d.padding"
+upstream = "DNS2D::setPadding / getPadding (quiet zone)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "2d.bgcolor"
+upstream = "DNS2D::getBarcodePNG bgcolor (transparent by default)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "2d.logo"
+upstream = "DNS2D::setLogo(path, widthPercent) / getLogoPath (centred logo on PNG output)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "common.type_case_insensitive"
+upstream = "Barcode type names match without regard to ASCII case (strtoupper)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "common.store_path"
+upstream = "setStorPath, config('barcode.store_path') and the temp-directory fallback"
+status = "planned"
+core = false
+
+[[ability]]
+id = "common.filename_sanitize"
+upstream = "Custom filename: directory stripped, image extension removed, slug of the code as default"
+status = "planned"
+core = false
+
+[[ability]]
+id = "common.error.invalid_barcode"
+upstream = "InvalidBarcodeException (unsupported type, encoding failure with a hint)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "common.error.wrong_check_digit"
+upstream = "WrongCheckDigitException on an EAN-8, EAN-13 or UPC-A check-digit mismatch"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.codabar.caller_start_stop"
+upstream = "DNS1D type CODABAR always adds A at both ends, so A1234B becomes AA1234BB"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.c39e.lowercase"
+upstream = "DNS1D types C39E and C39E+ uppercase the code before the Code 39 Full ASCII expansion, so a encodes as A"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.c93.lowercase"
+upstream = "DNS1D type C93 uppercases the code before expansion, so a encodes as A"
+status = "planned"
+core = false
+
+[[ability]]
+id = "1d.vertical_tab"
+upstream = "DNS1D types C39E, C39E+ and C93 reject byte 0x0B (InvalidBarcodeException)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "common.security.markup_escape"
+upstream = "The code text and colour go into SVG and HTML unescaped"
+status = "planned"
+core = false
+
+[[ability]]
+id = "common.security.bounds"
+upstream = "Unbounded dimensions, padding and logo size"
+status = "planned"
+core = false
+
+[[ability]]
+id = "laravel.config.store_path"
+upstream = "config('barcode.store_path') (publishable config file)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "laravel.provider"
+upstream = "BarcodeServiceProvider::register / boot / provides"
+status = "planned"
+core = true
+
+[[ability]]
+id = "laravel.facade.dns1d"
+upstream = "DNS1D facade (container singleton 'DNS1D')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "laravel.facade.dns2d"
+upstream = "DNS2D facade (container singleton 'DNS2D')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "laravel.html_safe"
+upstream = "Documented Blade use: {!! DNS1D::getBarcodeHTML(...) !!}"
+status = "planned"
+core = false
