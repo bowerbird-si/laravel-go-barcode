@@ -1,0 +1,24 @@
+# The PHP parity contract for this port. Format: the kit's parity/README.md.
+# Validate with `scripts/kit parity validate`; the README's parity table is generated from it.
+schema = 1
+
+[upstream]
+package = "milon/barcode"
+version = "v13.6.0"
+commit = "aff97c2d830c826313a2c435d3485479249b8747"     # the full commit SHA of that release
+license = "LGPL-3.0"
+url = "https://github.com/milon/barcode"
+
+[fixtures]
+# The fixtures come from their owner, another port of the same package. `scripts/kit parity sync`
+# copies them into `path` and copies the owner's count here; the owner's ability ids are shared.
+count = 0
+source = "github.com/bowerbird-si/laravel-rust-barcode@0000000000000000000000000000000000000000:conformance/fixtures"
+path = "testdata/conformance"
+
+[parity]
+level = "partial"
+verified = 2026-12-04
+
+# The ability rows come from the owner: `scripts/kit parity sync` adds them as planned rows. Set each
+# row's status and tests for this port; the ids stay the owner's.
