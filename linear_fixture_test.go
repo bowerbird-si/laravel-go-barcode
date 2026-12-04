@@ -11,7 +11,7 @@ import (
 )
 
 func TestLinearEncoderFixtures(t *testing.T) {
-	for _, group := range []string{"1d_industrial_retail", "1d_postal", "1d_core"} {
+	for _, group := range []string{"1d_industrial_retail", "1d_postal", "1d_core", "1d_deliberate_differences"} {
 		data, err := os.ReadFile("testdata/conformance/cases/" + group + ".json")
 		if err != nil {
 			t.Fatal(err)

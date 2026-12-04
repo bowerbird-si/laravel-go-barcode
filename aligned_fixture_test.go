@@ -1,0 +1,146 @@
+package barcode
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"os"
+	"testing"
+
+	"github.com/makiuchi-d/gozxing"
+	"github.com/makiuchi-d/gozxing/qrcode"
+)
+
+type verdictInput struct {
+	Code    string
+	Type    string
+	TypeHex string `json:"type_hex"`
+}
+
+func TestAlignedBarcodeVerdicts(t *testing.T) {
+	for _, filename := range []string{"files_and_errors", "2d", "1d_core"} {
+		data, err := os.ReadFile("testdata/conformance/cases/" + filename + ".json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var cases []struct {
+			ID    string
+			Input verdictInput
+		}
+		if err := json.Unmarshal(data, &cases); err != nil {
+			t.Fatal(err)
+		}
+		inputs := make(map[string]verdictInput, len(cases))
+		for _, c := range cases {
+			inputs[c.ID] = c.Input
+		}
+		var checks map[string]func(*testing.T, verdictInput)
+		switch filename {
+		case "files_and_errors":
+			checks = map[string]func(*testing.T, verdictInput){
+				"file-1d-png-path-default-slug":          pendingFixture("storage unavailable; want sku-1042.png"),
+				"file-1d-png-path-custom-sanitized":      pendingFixture("storage unavailable; want label-42.png"),
+				"file-1d-jpg-path-custom-jpeg-ext":       pendingFixture("storage unavailable; want card-9.jpg"),
+				"file-1d-png-uri":                        pendingFixture("storage unavailable; want https://example.test/barcodes/uri-1d-1.png"),
+				"file-1d-jpg-uri":                        pendingFixture("storage unavailable; want https://example.test/barcodes/uri-1d-2.jpg"),
+				"file-2d-png-path-default-slug":          pendingFixture("storage unavailable; want httpsexampletestitem7qrcode.png and exact module bounds"),
+				"file-2d-png-path-custom-filename":       pendingFixture("storage unavailable; want item-7.png and exact module bounds"),
+				"file-2d-png-uri":                        pendingFixture("storage unavailable; want https://example.test/barcodes/dm-uri-1datamatrix.png and exact module bounds"),
+				"file-2d-png-path-same-symbol-in-memory": pendingFixture("storage unavailable; want dm-sample-12345datamatrix.png and exact module bounds"),
+				"err-wrong-check-digit-nonzero":          checkFixtureDigit(1),
+				"err-wrong-check-digit-zero":             checkFixtureDigit(0),
+				"err-qr-literal-backslash-zero":          checkFixtureQRBytes,
+			}
+		case "1d_core":
+			checks = map[string]func(*testing.T, verdictInput){
+				"c39-svg-negative-padding":     pendingFixture("renderer unavailable; want ErrInvalidOption"),
+				"upca-jpg-showcode-non-retail": pendingFixture("renderer unavailable; want 190 × 44 JPEG with one centered label"),
+			}
+		case "2d":
+			checks = map[string]func(*testing.T, verdictInput){
+				"pdf417-macro-svg-segment-0":         checkFixtureMacro(0, [7]string{"doc.txt", "2", "1700000000", "Alice", "Bob", "512", "99"}),
+				"pdf417-macro-svg-final-segment":     checkFixtureMacro(1, [7]string{}),
+				"pdf417-macro-svg-comma-escape-0xff": checkFixtureMacroInvalid,
+			}
+		}
+		for id, check := range checks {
+			t.Run(id, func(t *testing.T) {
+				input, ok := inputs[id]
+				if !ok {
+					t.Fatalf("missing fixture %s", id)
+				}
+				check(t, input)
+			})
+		}
+	}
+}
+
+func pendingFixture(expectation string) func(*testing.T, verdictInput) {
+	return func(t *testing.T, _ verdictInput) { t.Skip(expectation) }
+}
+
+func checkFixtureDigit(supplied int) func(*testing.T, verdictInput) {
+	return func(t *testing.T, in verdictInput) {
+		typ, err := ParseType1D(in.Type)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = (Generator1D{}).Encode(in.Code, typ)
+		var mismatch *CheckDigitError
+		if !errors.As(err, &mismatch) || !errors.Is(err, ErrCheckDigit) || !errors.Is(err, ErrInvalidCode) {
+			t.Fatalf("expected a typed check-digit mismatch, got %v", err)
+		}
+		if mismatch.Expected != 7 || mismatch.Supplied != supplied || mismatch.Type != in.Type {
+			t.Fatalf("check-digit mismatch = %+v, want expected 7, supplied %d, type %s", *mismatch, supplied, in.Type)
+		}
+	}
+}
+
+func checkFixtureQRBytes(t *testing.T, in verdictInput) {
+	typ, err := ParseType2D(in.Type)
+	if err != nil {
+		t.Fatal(err)
+	}
+	matrix, err := (Generator2D{}).Encode(in.Code, typ)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bitmap, err := gozxing.NewBinaryBitmapFromImage(matrixTestImage(matrix))
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := qrcode.NewQRCodeReader().Decode(bitmap, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = `\0`
+	raw, ok := result.GetResultMetadata()[gozxing.ResultMetadataType_BYTE_SEGMENTS].([][]byte)
+	if result.GetText() != want || !ok || !bytes.Equal(bytes.Join(raw, nil), []byte(want)) {
+		t.Fatalf("decoded text %q and bytes %x, want %q and %x", result.GetText(), raw, want, want)
+	}
+}
+
+func checkFixtureMacro(index int, fields [7]string) func(*testing.T, verdictInput) {
+	return func(t *testing.T, in verdictInput) {
+		typ, err := ParseType2D(in.Type)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, ok := typ.(pdfType)
+		if !ok || p.macro != (macroPDF{total: 2, index: index, fileID: 1, fields: fields}) {
+			t.Fatalf("unexpected PDF417 parameters %+v", typ)
+		}
+		t.Skip("PDF417 encoder unavailable; parsed parameters checked, encoded ID and final marker pending")
+	}
+}
+
+func checkFixtureMacroInvalid(t *testing.T, in verdictInput) {
+	spec, err := hex.DecodeString(in.TypeHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ParseType2D(string(spec)); !errors.Is(err, ErrInvalidOption) {
+		t.Fatalf("expected ErrInvalidOption, got %v", err)
+	}
+}
