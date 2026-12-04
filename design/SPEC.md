@@ -861,18 +861,45 @@ The fixtures are owned by `bowerbird-si/laravel-rust-barcode`. This repository t
 `scripts/kit parity sync` into `testdata/conformance/`; the ability ids in `parity.toml` are the
 owner's. Until a fixture set is synced, no parity claim is made.
 
+**Fixture fields.** `conformance/fixtures/manifest.json` records the provenance and the case count;
+`conformance/fixtures/cases/<group>.json` holds the cases. A case has `id`, `ability`, `surface`
+(`1d` or `2d`), `method`, `input` (`code`, `type`, `w`, `h`, `color`, `showCode`, `bgcolor`,
+`filename`, and for QR codes a `seed` that the port ignores), `expected`, and sometimes `notes`. The
+expected values a test compares are:
+
+| Field | Meaning | Rule for Go output |
+| --- | --- | --- |
+| `output` | the SVG or HTML text | byte for byte |
+| `width`, `height` | raster size | exact |
+| `transparent` | whether the PNG has a transparent colour | exact |
+| `background_rgba`, `bar_rgba` | colours | exact for PNG; within 24 per channel for JPEG |
+| `bar_bbox` | `[left, top, right, bottom]` of the bar-coloured pixels | exact for PNG; within 1 pixel for JPEG |
+| `scanlines` | rows `top`, `mid` and `low`, each with its `y` and its runs of bar or clear pixels with their widths | every run exact for PNG; for JPEG the colour is sampled at the centre of each run, within 24 per channel |
+| `bar_pixel_count`, `clear_pixel_count` | pixels of the bar colour and of the clear colour | exact for PNG, outside the text band |
+| `hri_band` | `[first row, last row]` of the text band, or absent | inside the band the glyph shapes are not compared: the bounding box of the dark pixels must have the same width to within 3 pixels and the same centre to within 2 pixels |
+| `grid` | `cols`, `rows` and `rows_hex`: the PHP symbol's module grid, each row bit-packed from the leftmost column, most significant bit first, zero-padded to a byte | see matrix symbols |
+| `path`, `image`, `uri` | the file a `*Path` or `*Uri` method wrote | see stored files |
+| `error_class`, `error_message` | the exception PHP raised | see errors |
+| `logo_box` | `left`, `top` and `width` of the white box, and the colours at its centre, in its margin and outside it | position and size exact; colours as for `background_rgba` |
+
 **Case ids.** Every conformance test is a subtest named with the fixture case id, so a failure names
 the case.
 
-**Linear symbols: SVG and HTML.** For every fixture case whose input section 9 does not list as
-different, the Go output must equal the recorded output byte for byte. For cases that section 9 lists,
-the test asserts the documented behaviour (an error, or the different output).
+**SVG and HTML.** For every fixture case whose input section 9 does not list as different, the Go
+output must equal `output` byte for byte. For cases that section 9 lists, the test asserts the
+documented behaviour: an error, or the different output.
 
-**Linear symbols: PNG and JPEG.** The Go image is decoded and compared with the recorded facts: width
-and height, whether the background is transparent, the background and foreground RGBA values, and the
-dark runs on the recorded scanline rows (for JPEG with a tolerance of 24 per channel, sampled at bar
-centres). Where text is drawn, the bounding box of the dark pixels in the text band must have the same
-width to within 3 pixels and the same centre to within 2 pixels.
+**Errors.** A case with the error class `Milon\Barcode\InvalidBarcodeException` whose message starts
+with `Unsupported barcode type:` must fail in Go with `ErrUnsupportedType`; any other
+`InvalidBarcodeException` with `ErrInvalidCode`, or with `ErrInvalidOption` when it concerns a matrix
+parameter; the class `Milon\Barcode\WrongCheckDigitException` with a `*CheckDigitError`. Where PHP
+accepts, warns or crashes and section 9 says that Go rejects, the test asserts Go's error.
+
+**Stored files.** The `*Path` and `*Uri` cases have a different meaning in Go (section 8). The test
+stores with the same input and asserts three things: the file lies in the store directory under the
+name of section 8; its bytes equal the output of `Generate` for the same options; and, for a linear
+symbol, its decoded facts (the case's `image`) equal those of the in-memory PNG of the same case,
+because PHP's file output differs from its in-memory output only for matrix symbols.
 
 **Linear symbols: decode parity.** A Go symbol is rasterised and read back with an independent
 decoder. The decoders are `github.com/makiuchi-d/gozxing` v0.1.1 (MIT; a port of Apache-2.0 ZXing) and,
@@ -917,9 +944,9 @@ input bytes:
   input.
 
 **Macro PDF417.** The PDF417 metadata of the decoder must report the segment index, the file ID
-(3 digits, zero-filled) and every optional field that was requested, the segment count must equal the
-total, and `LastSegment` must be true exactly when the index is total minus 1. One case covers a final
-segment with optional fields and one a non-final segment.
+(3 digits, zero-filled) and every optional field that was requested; the segment count must equal the
+total, and `LastSegment` must be true exactly when the index is total minus 1. The tests cover a final
+segment with optional fields and a non-final segment.
 
 **Differences.** Every item of section 9 has a test that shows the port's behaviour, once the ability
 is implemented.
