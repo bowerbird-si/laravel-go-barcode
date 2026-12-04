@@ -55,6 +55,12 @@ This package differs from the PHP package where the PHP package changes the call
 - Code 39 Full ASCII (`C39E`, `C39E+`) and Code 93 (`C93`) keep lowercase letters; the PHP package uppercases the input first.
 - Code 39 Full ASCII and Code 93 encode the vertical tab (`0x0B`); the PHP package cannot encode it.
 
+For QR Code, Data Matrix and PDF417, the parity target is byte-identical SVG and HTML when
+rendering the same module grid with equivalent options. Independent decoders verify that the
+Go encoders preserve the input bytes and honour the requested parameters. Go and PHP can
+produce different module grids because they choose QR masks, compaction modes and symbol
+sizes independently.
+
 Every other deliberate difference is specified in `design/SPEC.md`, section 9, and is listed here as it is implemented.
 
 ## Provenance
