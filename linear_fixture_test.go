@@ -1,0 +1,83 @@
+package barcode
+
+import (
+	"encoding/json"
+	"encoding/xml"
+	"os"
+	"strings"
+	"testing"
+)
+
+func TestLinearEncoderFixtures(t *testing.T) {
+	for _, group := range []string{"1d_industrial_retail", "1d_postal", "1d_core"} {
+		data, err := os.ReadFile("testdata/conformance/cases/" + group + ".json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var fixtures []struct {
+			ID    string
+			Input struct {
+				Code, Type string
+				W, H       float64
+			}
+			Expected struct{ Output string }
+		}
+		if err := json.Unmarshal(data, &fixtures); err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range fixtures {
+			switch c.Input.Type {
+			case "PHARMA", "PHARMA2T", "POSTNET", "PLANET", "MSI", "MSI+":
+			default:
+				continue
+			}
+			if !strings.HasPrefix(c.Expected.Output, "<svg ") {
+				continue
+			}
+			t.Run(c.ID, func(t *testing.T) {
+				typ, err := ParseType1D(c.Input.Type)
+				if err != nil {
+					t.Fatal(err)
+				}
+				b, err := (Generator1D{}).Encode(c.Input.Code, typ)
+				if err != nil {
+					t.Fatal(err)
+				}
+				type rect struct {
+					X      float64 `xml:"x,attr"`
+					Y      float64 `xml:"y,attr"`
+					Width  float64 `xml:"width,attr"`
+					Height float64 `xml:"height,attr"`
+				}
+				var svg struct {
+					Width float64 `xml:"width,attr"`
+					Rects []rect  `xml:"g>rect"`
+				}
+				if err := xml.Unmarshal([]byte(c.Expected.Output), &svg); err != nil {
+					t.Fatal(err)
+				}
+				if got := float64(b.Width()) * c.Input.W; got != svg.Width {
+					t.Fatalf("width = %v, want %v", got, svg.Width)
+				}
+				i := 0
+				for e := range b.All() {
+					if !e.Dark {
+						continue
+					}
+					height := c.Input.H / float64(b.Rows())
+					got := rect{float64(e.X) * c.Input.W, float64(e.Y) * height, float64(e.Width) * c.Input.W, float64(e.Height) * height}
+					if i >= len(svg.Rects) {
+						t.Fatalf("extra rect %+v", got)
+					}
+					if got != svg.Rects[i] {
+						t.Fatalf("rect %d = %+v, want %+v", i, got, svg.Rects[i])
+					}
+					i++
+				}
+				if i != len(svg.Rects) {
+					t.Fatalf("got %d rectangles, want %d", i, len(svg.Rects))
+				}
+			})
+		}
+	}
+}

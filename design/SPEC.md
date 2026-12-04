@@ -998,5 +998,6 @@ the result.
   `gpt-6.2-sol` and corrected after each review.
 - **Pending: fixture sync.** The fixtures of `bowerbird-si/laravel-rust-barcode` will be taken with
   `scripts/kit parity sync` once that repository publishes them.
-- **Pending: implementer (session 2, Go, GIN-3170).** A fresh session that has never read the PHP
-  source or tests. It appends its entry here when it starts and when it finishes.
+- **2026-12-04, implementer (session 2, Go, GIN-3170, started).** Working from this specification,
+  its decision record and the synced fixture outputs. This session has never read the PHP source,
+  its tests or its bundled libraries.
