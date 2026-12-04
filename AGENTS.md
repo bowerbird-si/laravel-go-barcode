@@ -27,10 +27,13 @@ matching one before you start:
 - PHP is the oracle. The fixtures belong to the port named in `parity.toml` `[fixtures] source`: copy them
   with `scripts/kit parity sync`, never edit them, and keep the owner's ability ids.
 - This is an independent implementation: `milon/barcode` is LGPL-3.0-licensed and this package is MIT.
-  Implementers never read, copy, translate or adapt its source or tests, and never port from php-src;
-  work from `design/SPEC.md`, the public specifications, `milon/barcode`'s documentation and the
-  fixtures in `testdata/conformance/`. See "Independent implementations" in the `port-package` skill
-  and the Provenance section of the README.
+  Nobody who writes code reads, copies, translates or adapts `milon/barcode`'s source or tests, and
+  nothing is ported from php-src. Inputs: `design/SPEC.md`, the public specifications,
+  `milon/barcode`'s documentation, the fixtures in `testdata/conformance/` (tests only), and
+  third-party implementations under MIT, BSD or Apache-2.0 licences (read them, depend on them with
+  the reason in the pull request, or copy under their licence with a provenance header and a notice
+  in `NOTICE`). See section 0.1 of `design/SPEC.md`, "Independent implementations" in the
+  `port-package` skill, and the Provenance section of the README.
 - Vendored skills in `.agents/skills/` are never edited here; `kit upgrade` replaces them.
 - No telemetry, no network calls the package's purpose doesn't need.
 - Maintainers' commits and pull requests carry no AI attribution: no `Co-Authored-By:` trailer naming an AI

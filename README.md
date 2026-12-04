@@ -64,10 +64,12 @@ This package is an independent implementation of the behaviour of
 public specifications and from the observed behaviour of the PHP package, and contains no code from it.
 The parity fixtures are outputs recorded by running the PHP package.
 
-Nobody who writes code for this package reads the PHP package's source files or its tests. The
-specification (`design/SPEC.md`) was written by people who read them; the implementation is written by
-people who work only from the specification, the public barcode standards, the PHP package's
-documentation and the recorded output.
+**Nobody who writes code for this package reads, copies, translates or adapts the PHP package's source
+files or its tests.** The specification (`design/SPEC.md`) was written by people who read them; the
+implementation is written by people who work only from the specification, the public barcode standards,
+the PHP package's documentation, the recorded output, and third-party implementations under MIT, BSD or
+Apache-2.0 licences (read, depended on with a reason, or copied under their licence with a provenance
+header and a notice in `NOTICE`). Section 0.1 of the specification has the details.
 
 ## Installation and configuration
 
