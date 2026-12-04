@@ -124,7 +124,7 @@ macro tuple means no macro; the file ID is any text; `-1` as aspect crashes with
   16384 bytes. Longer input fails with `ErrDataTooLong` before any work is done.
 - Empty input is accepted only by `C39`, `C39+`, `C39E`, `C39E+`, `C93`, `C128`, `C128A`, `C128B` and
   `C128C`, which encode a symbol that carries no data. Every other symbology rejects empty input with
-  `ErrInvalidCode`.
+  `ErrInvalidCode`. QR preserves the two literal bytes `0x5C 0x30` (backslash and zero) exactly.
 - The printed text (section 5) is the input as the caller supplied it, with one exception: the digit
   groups of `EAN8`, `EAN13` and `UPCA` are cut from the input after it has been padded with leading
   zeros to 7, 12 or 11 digits, and `UPCE` prints `0`, the six digits and the computed check digit.
@@ -199,7 +199,7 @@ Interleaved 2 of 5, which uses a 1:3 ratio. The pairs are consecutive with no ex
 
 In PHP, empty input produces only the start and stop for `S25` and `I25`, for widths of 15
 and 9 modules respectively. For `S25+` and `I25+`, PHP encodes `00` between the guards.
-The check digit is zero and the leading zero makes the digit count even. Go deliberately rejects
+The check digit is zero and the leading zero makes the digit count even. Both ports reject
 all four inputs with `ErrInvalidCode` (sections 1.3 and 9, item 4).
 
 PHP dispatches only `S25`, `S25+`, `I25` and `I25+` in this family. Matrix, IATA, Data
@@ -428,12 +428,13 @@ decodes to exactly the input bytes:
   is encoded without an ECI; other input follows the ECI rule of QR Code.
 - The symbol length descriptor is the first codeword.
 
-**Macro PDF417** — the optional macro feature of ISO/IEC 15438. When a macro is requested (section
-1.2), a control block follows the data and padding codewords, in the form that standard decoders read:
+**Macro PDF417** — the optional macro feature of ISO/IEC 15438:2015 Annex H. A Macro request
+(section 1.2) adds a control block after the data and padding codewords.
 
 - codeword 928;
 - the segment index as a 5-digit number in numeric compaction (two codewords);
-- the file ID as a 3-digit number in numeric compaction (one codeword);
+- one direct codeword whose value is the file ID, between 0 and 899. Codeword 1 decodes as
+  `001`;
 - for each present optional field, in ascending field number: codeword 923, the field number (0 file
   name, 1 segment count, 2 time stamp, 3 sender, 4 addressee, 5 file size, 6 checksum), and the value.
   Text fields are encoded in text compaction; the segment count as a 5-digit number and the time stamp
@@ -443,7 +444,10 @@ decodes to exactly the input bytes:
 The segment total is stated in the symbol only through the optional segment count field; a caller who
 wants decoders to report it must supply it. The capacity limit includes the control block.
 Observed PHP behaviour: the file ID is encoded in text compaction, so a standard decoder reads a
-different file ID; the segment index is not checked against the total. Section 9 lists the difference.
+different file ID. PHP also accepts indices outside the segment total. See section 9 and the
+[ZXing PDF417 decoder][macro-decoder].
+
+[macro-decoder]: https://github.com/zxing/zxing/blob/zxing-3.5.3/core/src/main/java/com/google/zxing/pdf417/decoder/DecodedBitStreamParser.java
 
 ## 4. Encoded symbols
 
@@ -502,14 +506,14 @@ Rules:
   `rgb(r, g, b)` (integers 0 to 255, spaces allowed); anything else is `ErrInvalidOption`. SVG and HTML
   write the string exactly as it was supplied, so byte parity holds for any colour the caller gives;
   PNG and JPEG use the RGB value. The last foreground option wins.
-- Background: must be opaque (`ErrInvalidOption` otherwise). SVG and HTML never paint it.
+- Background: must be opaque (`ErrInvalidOption` otherwise). Only PNG uses the supplied background.
 - Padding: 0 or more (`ErrInvalidOption` for a negative value).
 - Bar width, height, module width and module height: finite, greater than 0, and at most `MaxModule`
   (bar width and module size) or `MaxSide` (height). Integers and fractions are allowed.
 - Font size: 1 to `MaxModule`. It only sets the HTML text size; it never shows or hides the text.
   `ShowCode(false)` with `FontSize(18)`, in either order and across `With` calls, hides the text.
 - A logo is used by PNG only; with any other format it is `ErrUnsupportedFormat`.
-- `InlineSVG` applies to SVG only; `Background` is ignored by SVG and HTML.
+- `InlineSVG` applies to SVG only.
 
 ### 5.2 Geometry
 
@@ -518,8 +522,9 @@ When text is shown without the retail layout, the band is subtracted from every 
 heights were scaled, and the smallest bar of the symbol must keep at least 1 pixel: its scaled height
 is the height divided by `Rows()`. When the band is shown with the retail layout, no height is
 subtracted, and the height must keep the digit groups clear of the data bars: at least 31 for SVG, at
-least 11 fourths of the font size rounded up for HTML (33 for the default 12), and at least 39 for PNG
-and JPEG. A height that is too small is `ErrInvalidOption`. Without text the minimum height is 1.
+least 11 fourths of the font size rounded up for HTML (33 for the default 12), and at least 39 for
+PNG. JPEG uses the single-label height rule. A height that is too small is `ErrInvalidOption`.
+Without text the minimum height is 1.
 
 **Linear positions.** In SVG and HTML every element's width is its module width times the bar width,
 rounded to 3 decimals, half away from zero, on the decimal value (1.2345 becomes 1.235). Every
@@ -544,7 +549,7 @@ padding. Matrix: width = columns × module width + 2 × padding; height = rows �
 2 × padding. Both are computed as floating-point numbers and checked against the limits (5.7) before
 anything is built. A raster has floor(width) × floor(height) pixels.
 
-**Retail layout** (`EAN8`, `EAN13`, `UPCA`, `UPCE`), in every format: guard bars have the full height;
+**Retail layout** (`EAN8`, `EAN13`, `UPCA`, `UPCE`), in SVG, HTML and PNG: guard bars have the full height;
 data bars have 7 elevenths of it. When the text is shown, a label margin of the greater of 10 and 6
 times the bar width is added on the left and the right (also for `EAN8`) and the digit groups are
 printed separately. The bar field starts at padding plus label margin. The text is never subtracted
@@ -604,7 +609,7 @@ The fixtures are normative for every byte, including the spacing inside the styl
 ### 5.5 PNG and JPEG
 
 - PNG: 8-bit RGBA, one pixel per pixel unit, transparent where nothing is drawn unless a background is
-  set; then the background colour fills the canvas. JPEG: opaque, white unless a background is set.
+  set; then the background colour fills the canvas. JPEG has an opaque white background.
 - A linear bar covers the pixel columns from the floor of its left edge to the floor of its right edge
   minus 1, and the pixel rows from the floor of its top edge to the floor of its bottom edge, both
   inclusive, clipped to the canvas. The bottom edge is the top edge plus the printed height, so a bar
@@ -619,6 +624,8 @@ The fixtures are normative for every byte, including the spacing inside the styl
   5.2 with their top row at the height plus the padding minus 13.
 - PHP's compressed PNG and JPEG bytes and its font glyphs are not reproduced. Conformance compares
   decoded images (section 10).
+- JPEG uses one centred label containing the supplied code when text is enabled. Every bar is
+  shortened by 13 px for the text. The label margin is zero.
 - Matrix symbols have no JPEG output (`ErrUnsupportedFormat`).
 
 ### 5.6 Logo overlay (matrix PNG)
@@ -807,25 +814,22 @@ Rules:
 
 - Formats: PNG and JPEG for linear symbols, PNG for matrix symbols; any other format is
   `ErrUnsupportedFormat`.
-- Names. The extension comes from the format (`.png`, `.jpg`). The stem is built like this:
-  1. Without a custom filename the stem is the code (linear) or the code, a hyphen and the symbology's
-     short label (`qrcode`, `datamatrix`, `pdf417`) (matrix). An empty custom filename counts as none.
-  2. With a custom filename: `\` is treated like `/`; only the part after the last slash is kept; one
-     trailing `.png`, `.jpg` or `.jpeg` (in any case) is removed when something is left.
-  3. The stem is sanitised: every byte outside `A-Z`, `a-z`, `0-9`, `.`, `_` and `-` becomes `-`; runs
-     of `-` become one; leading and trailing `-` and `.` are removed.
-  4. A stem longer than 100 bytes is cut to 100 bytes.
-  5. When steps 2 to 4 changed the stem, or left it empty, the stem gets a hyphen and the first 8 hex
-     digits of the SHA-256 of the symbology name, a zero byte, the code, a zero byte and the custom
-     filename as it was supplied (empty when there is none). An empty stem becomes `barcode` in front
-     of that. So two different inputs never share a name.
-- Writes. The file is written to a temporary file in the store directory and renamed over the target.
-  A reader never sees a partial file, and concurrent calls with the same name end with one complete
-  file of one of the callers. Existing files are replaced. The replacement is atomic on Linux and
-  macOS; on Windows it is atomic on NTFS only.
-- `Stored` has the fields `Name` (the file name with extension), `Path` (the absolute path of the file)
-  and `URI`: `StoreURL` without trailing slashes, a `/`, and the name; empty when no `StoreURL` is set.
-  Its shape is final.
+- **Filename:** Default to the Laravel slug of the code for 1D or the code immediately followed
+  by the full type string for 2D. Use Laravel’s lowercase, transliteration and punctuation
+  conventions with `-` as the separator. For a custom name, treat both slash styles as separators,
+  keep the basename and strip one trailing `.png`, `.jpg` or `.jpeg` case-insensitively. An empty
+  custom name after stripping uses the default slug. Preserve safe custom stems and append the
+  output format’s extension (`.png` or `.jpg`). Reject an unsafe or unusable resulting name,
+  including an empty default slug, a dot segment, or a name with control characters. Shared slugs
+  and basenames intentionally address the same file.
+- **Writing:** Confine all writes to the configured store directory. Generate the same bytes as
+  the in-memory renderer for the same symbol and options. Atomically replace the target file with
+  the complete result. Return a file error if the operation fails.
+- **Public location:** Join the configured public path or URL prefix and the filename, with one
+  forward slash between them. Encode the filename as one URL path segment for a URI. For example,
+  the fixture store has public path `/barcodes` and public URL `https://example.test/barcodes`.
+- `Stored` has the fields `Name` (the file name with extension), `Path` (the absolute filesystem
+  path) and `URI` (the public location derived from `StoreURL`, or empty when unset).
 - The store directory is opened as an `os.Root` for the duration of each store call and closed on
   return; no path can leave it.
 
@@ -842,7 +846,7 @@ declaration inside a page. Only markup and data URIs produced by the package are
 
 ## 9. Deliberate differences from PHP
 
-Each item is a deliberate difference. Each must be recorded in `parity.toml` as a `diverged` row (or as
+Each numbered item is a deliberate difference. Each must be recorded in `parity.toml` as a `diverged` row (or as
 part of such a row), listed in the README's "Differences from PHP", and covered by a test when the
 ability is implemented.
 
@@ -867,7 +871,7 @@ ability is implemented.
    file ID of a macro is a number from 0 to 899 (PHP coerces values silently and takes any text as
    the file ID).
 6. **Matrix symbols.** Version, mask, compaction and dimensions are the port's choice. The PHP output
-   of a QR symbol changes from run to run. Go accepts the two literal QR payload bytes `0x5C 0x30`,
+   of a QR symbol changes from run to run. Both ports accept the literal QR payload bytes `0x5C 0x30`,
    which PHP rejects.
 7. **Macro PDF417** follows the standard's control block (section 3), which standard decoders read
    back; PHP's control block carries the file ID in text compaction, which decoders misread.
@@ -878,17 +882,54 @@ ability is implemented.
     digits that overlap bars.
 12. **Logos** come from memory, never from a path or URL; a logo that cannot be used is an error (PHP
     ignores it); a logo that would not fit is scaled down.
-13. **JPEG** uses the retail layout and label margin; PHP's JPEG does not.
-14. **Stored files** use the names, directory confinement and atomic writes of section 8; PHP builds
-    the name from a slug of the code, overwrites without locking, and needs a Laravel application to
-    return a path. Stored matrix PNGs use exact module bounds; PHP's file variant overdraws one pixel
-    of each module.
-15. **Errors** are typed. The check-digit error always names both digits; PHP's message omits a digit
+13. **Stored files** use the directory confinement and atomic writes of section 8. Safe filenames
+    and public locations follow PHP. Stored matrix PNGs use exact module bounds. PHP’s file variant
+    overdraws one pixel on each module’s far edges.
+14. **Errors** are typed. The check-digit error always names both digits; PHP's message omits a digit
     that is 0 and swaps the two digits.
-16. **Generators are immutable values**; PHP keeps padding, logo and store path as mutable state of a
+15. **Generators are immutable values**; PHP keeps padding, logo and store path as mutable state of a
     shared instance.
-17. **Laravel for Go** configuration is programmatic (`laravelbarcode.New`); PHP publishes a config
+16. **Laravel for Go** configuration is programmatic (`laravelbarcode.New`); PHP publishes a config
     file with one key.
+
+These cases have no language-specific verdicts.
+
+### 9.1 Shared fixture verdicts
+
+These verdicts are requirements for both ports. An invalid payload maps to Go’s
+`ErrInvalidCode`, and an invalid option maps to Go’s `ErrInvalidOption`. Rust exposes
+the corresponding typed errors. For stored files, the verdict gives the basename or
+public URI and any raster requirement. The oracle’s `expected` values record PHP’s
+observable output.
+
+| Case | Port verdict | Reason |
+| --- | --- | --- |
+| `s25-svg-guards-only` | Reject invalid payload | Empty input carries no digits. PHP emits only the 15-module guard pattern. |
+| `s25-plus-svg-empty` | Reject invalid payload | A check digit cannot supply the missing payload. PHP encodes `00`. |
+| `i25-svg-guards-only` | Reject invalid payload | Empty input carries no digits. PHP emits only the 9-module guard pattern. |
+| `i25-plus-svg-empty` | Reject invalid payload | A check digit cannot supply the missing payload. PHP encodes `00`. |
+| `ean2-svg-overlong-parity` | Reject invalid payload | EAN-2 allows at most 2 digits. PHP draws the first two but uses the whole input for parity. |
+| `ean8-svg-longer-keeps-first-8` | Reject invalid payload | EAN-8 allows at most 8 digits including the check digit. PHP drops the suffix. |
+| `ean13-svg-longer-keeps-first-13` | Reject invalid payload | EAN-13 allows at most 13 digits including the check digit. PHP drops the suffix. |
+| `upca-svg-longer-keeps-first-12` | Reject invalid payload | UPC-A allows at most 12 digits including the check digit. PHP drops the suffix. |
+| `upce-svg-long-rightmost-6` | Reject invalid payload | UPC-E accepts at most 6 data digits. PHP drops the prefix. |
+| `upca-jpg-showcode-non-retail` | Match the 190 × 44 JPEG layout with one centred label | PHP’s JPEG convention keeps the full supplied code in a single text band without retail margins. |
+| `c39-svg-negative-padding` | Reject invalid option | A negative margin is invalid. PHP silently clamps it to zero. |
+| `pdf417-macro-svg-segment-0` | Encode file ID `001`, segment 0 of 2 and all seven supplied optional fields | One direct file-ID codeword preserves the ID across decoders. This segment has no final marker. |
+| `pdf417-macro-svg-final-segment` | Encode file ID `001`, segment index 1 and the final marker | The last index requires the final marker. No optional segment count was supplied. |
+| `pdf417-macro-svg-comma-escape-0xff` | Reject invalid option | The unescaped file ID `01,02` is nonnumeric. A comma in the optional filename is valid. |
+| `file-1d-png-path-default-slug` | Store as `sku-1042.png` | The lowercase slug matches PHP and stays inside the store. |
+| `file-1d-png-path-custom-sanitized` | Store as `label-42.png` | Discarding the directory segments confines the write and preserves the safe basename. |
+| `file-1d-jpg-path-custom-jpeg-ext` | Store as `card-9.jpg` | Backslash is a directory separator for this input and JPEG supplies the final extension. |
+| `file-1d-png-uri` | Return `https://example.test/barcodes/uri-1d-1.png` | The configured public prefix and PHP-compatible slug give the same URL. |
+| `file-1d-jpg-uri` | Return `https://example.test/barcodes/uri-1d-2.jpg` | The configured public prefix and PHP-compatible slug give the same URL. |
+| `file-2d-png-path-default-slug` | Store as `httpsexampletestitem7qrcode.png` with exact module bounds | PHP slugs the concatenated code and type. The stored raster uses the in-memory renderer. |
+| `file-2d-png-path-custom-filename` | Store as `item-7.png` with exact module bounds | The safe custom basename matches PHP. The stored raster uses the in-memory renderer. |
+| `file-2d-png-uri` | Return `https://example.test/barcodes/dm-uri-1datamatrix.png` with exact module bounds in the file | The PHP slug and public URL are safe. The stored raster uses the in-memory renderer. |
+| `file-2d-png-path-same-symbol-in-memory` | Store as `dm-sample-12345datamatrix.png` with exact module bounds | The PHP basename is safe. Drawing exactly each module preserves the quiet zone. |
+| `err-wrong-check-digit-nonzero` | Return a typed mismatch with expected 7 and supplied 1 | Separate fields put the computed and supplied digits in their correct roles. |
+| `err-wrong-check-digit-zero` | Return a typed mismatch with expected 7 and supplied 0 | Zero is a supplied digit and must be reported. |
+| `err-qr-literal-backslash-zero` | Encode and recover bytes `0x5C 0x30` | Backslash and zero belong to the payload. PHP rejects the pair. |
 
 ## 10. Verification contract
 
@@ -900,8 +941,8 @@ owner's. Until a fixture set is synced, no parity claim is made.
 `testdata/conformance/cases/<group>.json` holds the cases. A case has `id`, `ability`, `surface`
 (`1d` or `2d`), `method`, `input` (`code`, `type`, `w`, `h`, `color`, `showCode`, `bgcolor`,
 `filename`, and for QR codes a `seed` that the port ignores), `expected`, and sometimes `notes`.
-`expected` always records PHP's result. Notes on deliberate differences give the verdict for Go
-where it differs. The four cases in `1d_deliberate_differences.json` must fail with `ErrInvalidCode`.
+`expected` always records PHP's result. Section 9 and the case notes give the shared port verdict. The four cases in
+`1d_deliberate_differences.json` must fail with `ErrInvalidCode`.
 For shared behaviour, the values a test compares are:
 
 | Field | Meaning | Rule for Go output |
@@ -934,11 +975,11 @@ with `Unsupported barcode type:` must fail in Go with `ErrUnsupportedType`; any 
 parameter; the class `Milon\Barcode\WrongCheckDigitException` with a `*CheckDigitError`. Where PHP
 accepts, warns or crashes and section 9 says that Go rejects, the test asserts Go's error.
 
-**Stored files.** The `*Path` and `*Uri` cases have a different meaning in Go (section 8). The test
-stores with the same input and asserts three things: the file lies in the store directory under the
-name of section 8; its bytes equal the output of `Generate` for the same options; and, for a linear
-symbol, its decoded facts (the case's `image`) equal those of the in-memory PNG of the same case,
-because PHP's file output differs from its in-memory output only for matrix symbols.
+**Stored files.** Compare `Stored.Name` with the basename of the PHP path or URI and
+its public location with the fixture URI when supplied. Check that `Stored.Path` resolves that
+name inside the configured directory. Compare bytes with the in-memory renderer for the same
+encoded symbol and options. Verify decoded raster facts where shared, and check exact module
+bounds for the stored matrix PNGs.
 
 **Linear symbols: decode parity.** A Go symbol is rasterised and read back with an independent
 decoder. The decoders are `github.com/makiuchi-d/gozxing` v0.1.1 (MIT; a port of Apache-2.0 ZXing) and,
@@ -985,8 +1026,8 @@ input bytes:
   input.
 
 **Macro PDF417.** The PDF417 metadata of the decoder must report the segment index, the file ID
-(3 digits, zero-filled) and every optional field that was requested; the segment count must equal the
-total, and `LastSegment` must be true exactly when the index is total minus 1. The tests cover a final
+(3 digits, zero-filled) and every optional field that was requested. The segment count is present
+only when supplied and equals the total. `LastSegment` is true exactly when the index is total minus 1. The tests cover a final
 segment with optional fields and a non-final segment.
 
 **Differences.** Every item of section 9 has a test that shows the port's behaviour, once the ability
@@ -1021,6 +1062,9 @@ the result.
   pixels).
 
 ## 12. Provenance and handover log
+
+- **2026-12-05 — Spec writer:** Reconciled the 26 shared case verdicts with the Rust specification
+  and synced the fixture notes from the Rust owner.
 
 - **2026-12-04, spec writer (session 1, Go, GIN-3170).** Read the published documentation of
   `milon/barcode` v13.6.0 and ran the package to observe its public output (SVG, HTML, PNG and JPEG

@@ -42,7 +42,7 @@ Follows [milon/barcode](https://github.com/milon/barcode) v13.6.0 (commit `aff97
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| partial | 72 | 0 | 4 | 68 | 205 | 2026-12-04 |
+| partial | 73 | 0 | 5 | 68 | 205 | 2026-12-04 |
 
 Every ability is listed in [`parity.toml`](parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
@@ -54,6 +54,7 @@ This package differs from the PHP package where the PHP package changes the call
 - Codabar keeps the start and stop characters the caller supplies and adds `A` only where they are missing; the PHP package always adds `A` at both ends.
 - Code 39 Full ASCII (`C39E`, `C39E+`) and Code 93 (`C93`) keep lowercase letters; the PHP package uppercases the input first.
 - Code 39 Full ASCII and Code 93 encode the vertical tab (`0x0B`); the PHP package cannot encode it.
+- Standard and Interleaved 2 of 5 (`S25`, `S25+`, `I25`, `I25+`) require at least one input digit. PHP derives a symbol from empty input.
 
 For QR Code, Data Matrix and PDF417, the parity target is byte-identical SVG and HTML when
 rendering the same module grid with equivalent options. Independent decoders verify that the
