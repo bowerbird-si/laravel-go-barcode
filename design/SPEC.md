@@ -942,8 +942,10 @@ the reference grid.
 **Matrix symbols: decode parity**, always required. An independent decoder must recover exactly the
 input bytes:
 
-- QR codes are read with gozxing's `qrcode.NewQRCodeReader()`; the text under the signalled ECI and the
-  raw byte segments must both equal the input.
+- QR codes are read with gozxing's `qrcode.NewQRCodeReader()`; the
+  decoded text is checked for every input under the signalled ECI. When byte mode is used, the raw
+  byte segments must also equal the input. Invalid UTF-8 and input containing control bytes always
+  use byte mode and get both checks.
 - Data Matrix symbols are read with gozxing's `datamatrix.NewDataMatrixReader()`; for input that is
   not ASCII with the hint `CHARACTER_SET` set to ISO-8859-1, after which the returned text is encoded
   back to ISO-8859-1 bytes.
