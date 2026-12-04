@@ -12,7 +12,7 @@ func FuzzLinearEncoding(f *testing.F) {
 		typ  Type1D
 	}{
 		{"", MSI}, {"0129AF", MSI}, {"1234", MSIPlus}, {"12345-6789", POSTNET},
-		{"40123456789", PLANET}, {" - ", POSTNET}, {"\xff", PLANET},
+		{"1234567890", I25}, {"001", I25Plus}, {"12345", S25}, {"0", S25Plus}, {"40123456789", PLANET}, {" - ", POSTNET}, {"\xff", PLANET},
 		{strings.Repeat("0", MaxLinearInputBytes+1), MSI}, {"3", 0},
 	} {
 		f.Add(seed.code, int(seed.typ))

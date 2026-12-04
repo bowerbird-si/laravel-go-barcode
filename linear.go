@@ -105,6 +105,8 @@ func (Generator1D) Encode(code string, typ Type1D) (Bars, error) {
 		return encodeMSI(code, typ)
 	case POSTNET, PLANET:
 		return encodePostnet(code, typ)
+	case S25, S25Plus, I25, I25Plus:
+		return encodeTwoOfFive(code, typ)
 	case EAN2, EAN5, EAN8, EAN13, UPCA, UPCE:
 		return encodeRetail(code, typ)
 	default:
