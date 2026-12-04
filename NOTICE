@@ -3,7 +3,8 @@ Copyright (c) 2026 Bowerbird SI. MIT License (see LICENSE).
 
 This software reproduces the behaviour of the following project. It is an independent implementation,
 written from public specifications and from the observed behaviour of that project, and contains no code
-from it.
+from it. Its PHP source files and tests were read only by the spec writers of this package, and were
+never copied, translated or adapted.
 
 --------------------------------------------------------------------------------
 milon/barcode v13.6.0

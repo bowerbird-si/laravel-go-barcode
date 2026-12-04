@@ -1,6 +1,6 @@
 # laravel-go-barcode
 
-Generate 1D and 2D barcodes as SVG, HTML and PNG, and 1D barcodes as JPEG, for Go and Laravel for Go.
+Generate 1D and 2D barcodes in SVG, HTML, PNG and JPEG for Go and Laravel for Go.
 
 This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/1f7f588764c914e6abf4422ffcd0aca848cf0b9d/STANDARDS.md)
 at the kit commit pinned in `kit.toml`. The skills in `.agents/skills/` teach the workflows; read the
@@ -26,9 +26,11 @@ matching one before you start:
 - Every public item has a doc comment naming the PHP equivalent, with an example.
 - PHP is the oracle. The fixtures belong to the port named in `parity.toml` `[fixtures] source`: copy them
   with `scripts/kit parity sync`, never edit them, and keep the owner's ability ids.
-- This is an independent implementation: milon/barcode is LGPL-3.0-licensed. Implementers never
-  read or translate its source or tests; work from `design/SPEC.md`, the public specifications, its
-  documentation and the fixtures. See "Independent implementations" in the `port-package` skill.
+- This is an independent implementation: `milon/barcode` is LGPL-3.0-licensed and this package is MIT.
+  Implementers never read, copy, translate or adapt its source or tests, and never port from php-src;
+  work from `design/SPEC.md`, the public specifications, `milon/barcode`'s documentation and the
+  fixtures in `testdata/conformance/`. See "Independent implementations" in the `port-package` skill
+  and the Provenance section of the README.
 - Vendored skills in `.agents/skills/` are never edited here; `kit upgrade` replaces them.
 - No telemetry, no network calls the package's purpose doesn't need.
 - Maintainers' commits and pull requests carry no AI attribution: no `Co-Authored-By:` trailer naming an AI

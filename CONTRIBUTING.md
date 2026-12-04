@@ -35,6 +35,13 @@ milon/barcode is licensed under LGPL-3.0, and this package is MIT. Never copy, t
 or adapt its code or data. Work from `design/SPEC.md`, public specifications, its documentation and its
 observed output (the fixtures). See the Provenance section of the README.
 
+Contributors do not read the PHP package's source files or its tests, not even to look something up:
+the specification was written by people who read them, and the code is written by people who never
+have. When `design/SPEC.md` leaves a question open, open an issue and ask the spec writers; the answer
+comes back as a change to the specification or as a new fixture case. If you have read the source or
+the tests by accident, say so in your pull request and stop there: the spec writer reviews what you
+wrote since then.
+
 ## Commits and pull requests
 
 Conventional Commits (`fix: …`, `feat(config): …`, `feat!: …` for a breaking change). Describe what you
