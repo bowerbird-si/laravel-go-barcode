@@ -154,21 +154,23 @@ rules of `C39` apply.
 Observed PHP behaviour: the input is uppercased before expansion, so `a` and `A` encode identically,
 and `0x0B` cannot be encoded. Section 9 lists both as deliberate differences.
 
-**C93** — Code 93 (ANSI/AIM BC5-1995 USS-93; ISO/IEC 16387). Input is any byte `0x00`–`0x7F`; bytes
-from `0x80` up fail. Code 93 has 47 native characters (digits, uppercase `A`–`Z`, `- . space $ / + %`),
-the four shift symbols `($)`, `(%)`, `(/)` and `(+)`, and start/stop. Lowercase letters are native
-symbols. Punctuation and control characters are the two-symbol shift sequences of the standard:
+**C93** — Code 93 (ANSI/AIM BC5-1995 USS-93). Input is any byte `0x00`–`0x7F`; bytes
+from `0x80` up fail. Code 93 has 43 base data symbols (digits, uppercase `A`–`Z`, `- . space $ / + %`) and
+four shift symbols `($)`, `(%)`, `(/)` and `(+)`. The start and stop symbol is separate. Lowercase uses
+the dedicated `(+)` shift followed by the corresponding uppercase letter. Other Full ASCII
+characters use the two-symbol shift sequences of the standard:
 for example `!` is `(/)A`, `:` is `(/)Z`, `@` is `(%)V`, `~` is `(%)S`, `0x01` is `($)A` and `0x0B` is
-`($)K`. Two check characters are always appended: `C`, the weighted sum of the symbol values with
-weights 1 to 20 cycling from the right, modulo 47; then `K`, the weighted sum of the data and `C` with
-weights 1 to 15 cycling from the right, modulo 47. A check character is the symbol whose value is the
-remainder; shift symbols count by their value. The symbol is start, data, `C`, `K`, stop, followed by
+`($)K`. Use Full ASCII shift sequences for literal `$`, `%`, `+` and `/` as well, matching PHP's
+choice for those characters. The first check character, `C`, uses the weighted sum of symbol values
+with weights 1 to 20 cycling from the right, modulo 47. The second, `K`, uses the data and `C` with
+weights 1 to 15 cycling from the right, modulo 47. Each check character is the symbol whose value is
+the remainder. Shift symbols count by their value. The symbol is start, data, `C`, `K`, stop, followed by
 one single-module termination bar. Bars fill the full height.
 Observed PHP behaviour: the input is uppercased first, so `a` and `A` encode identically, and `0x0B`
 cannot be encoded. Section 9 lists both as deliberate differences.
 
 **S25, S25+** — Industrial 2 of 5. Input is digits only; any other byte fails with the numeric hint.
-The code is enclosed by the start pattern (4 narrow elements) and the stop pattern. `S25+` appends the
+The start is 8 modules wide and the stop is 7. Each digit takes 14 modules. `S25+` appends the
 weighted modulo-10 check digit (odd positions weighted 3, even positions weighted 1, counting the
 first digit as position 1) to the data before padding. When the number of digits is odd, one `0` is
 added in front so that digits pair up. Bars fill the full height.
@@ -260,8 +262,9 @@ The parity pattern is selected by the number modulo 4 for `EAN2` and by the weig
 (weights 3 and 9, alternating from the left) modulo 10 for `EAN5`. The parity patterns, digit
 encodings and guard and separator patterns are those of the standard. Total width is 20 modules for
 `EAN2` and 47 for `EAN5`.
-Observed PHP behaviour: longer input is not rejected (the parity check uses the whole number while the
-first digits are encoded) and letters produce a PHP warning and a malformed symbol.
+Observed PHP behaviour: longer input can encode. EAN-2 uses the whole number to choose parity
+and draws the first two digits. EAN-5 uses the first five digits for both parity and bars. Malformed
+input can throw a PHP type error or emit warnings.
 
 **EAN8, EAN13, UPCA** — ISO/IEC 15420. Input is digits only; other bytes and empty input fail with
 the numeric hint. The maximum lengths are 8, 13 and 12 digits; longer input fails with
@@ -272,7 +275,8 @@ length carries its own check digit: when it differs from the computed digit the 
 (3 modules), data digits with the parity pattern of the first digit (EAN-13) or all A parity (EAN-8),
 centre guard (5 modules), right-half digits with C parity, right guard (3 modules): 67 modules for
 EAN-8 and 95 for EAN-13 and UPC-A. Bars have two heights (section 5.2).
-Observed PHP behaviour: longer input is accepted and silently cut to the first 7, 12 or 11 digits.
+Observed PHP behaviour: longer numeric input uses the first 8, 13 or 12 digits, including the
+check digit. A mismatch still fails.
 
 **UPCE** — ISO/IEC 15420. Input is digits only, at most 6 digits; longer input and other bytes fail.
 Shorter input is padded with leading zeros to 6 digits. The six digits are expanded to the 11-digit
@@ -318,11 +322,12 @@ crash with a PHP `ValueError`.
 **CODABAR** — ANSI/AIM BC3-1995 USS-Codabar. Input is `0`–`9` and `- $ : / . +`, with optional start
 and stop characters `A`–`D` (lowercase ASCII letters are uppercased). Every character, including the
 start and stop characters, is 7 elements (4 bars and 3 spaces) with the narrow and wide pattern of the
-standard; neighbouring characters are separated by one narrow gap. The letters `A`–`D` are allowed
+standard. One narrow gap follows each character, including the stop. The letters `A`–`D` are allowed
 only as the first or the last character; a letter anywhere else fails with `ErrInvalidCode`. The
-symbol carries one start and one stop character: a letter at the first position is the start, a letter
-at the last position the stop, and `A` is used where a letter is missing. Input of one or two letters
-(such as `A` or `BC`) therefore encodes a start and a stop with no data. Bars fill the full height.
+symbol carries one start and one stop character. A letter at the first position is the start, a letter
+at the last position is the stop, and `A` is used where a letter is missing. One letter is the start
+character and gets an `A` stop. Two letters encode the supplied start and stop with no data. Bars
+fill the full height.
 Observed PHP behaviour: `A` is always added in front of and behind the input, so `1234` gives `A1234A`
 and `A1234B` gives `AA1234BA`. Section 9 lists the difference.
 
@@ -815,7 +820,7 @@ ability is implemented.
 
 1. **Codabar start and stop.** PHP always adds `A` at both ends, so input that already carries
    start and stop characters gets duplicates (`A1234B` becomes `AA1234BA`). The port uses the caller's
-   characters.
+   characters and rejects interior delimiters, as described in [ADR 0001](decisions/0001-keep-data-the-caller-can-read.md).
 2. **Case in Code 39 Full ASCII and Code 93.** PHP uppercases the input, so `a` and `A` encode
    identically although both symbologies can carry lowercase. The port keeps the case.
 3. **Vertical tab.** PHP cannot encode `0x0B` in Code 39 Full ASCII and Code 93. The port encodes it
@@ -861,8 +866,8 @@ The fixtures are owned by `bowerbird-si/laravel-rust-barcode`. This repository t
 `scripts/kit parity sync` into `testdata/conformance/`; the ability ids in `parity.toml` are the
 owner's. Until a fixture set is synced, no parity claim is made.
 
-**Fixture fields.** `conformance/fixtures/manifest.json` records the provenance and the case count;
-`conformance/fixtures/cases/<group>.json` holds the cases. A case has `id`, `ability`, `surface`
+**Fixture fields.** `testdata/conformance/manifest.json` records the provenance and the case count.
+`testdata/conformance/cases/<group>.json` holds the cases. A case has `id`, `ability`, `surface`
 (`1d` or `2d`), `method`, `input` (`code`, `type`, `w`, `h`, `color`, `showCode`, `bgcolor`,
 `filename`, and for QR codes a `seed` that the port ignores), `expected`, and sometimes `notes`. The
 expected values a test compares are:
@@ -889,7 +894,9 @@ the case.
 output must equal `output` byte for byte. For cases that section 9 lists, the test asserts the
 documented behaviour: an error, or the different output.
 
-**Errors.** A case with the error class `Milon\Barcode\InvalidBarcodeException` whose message starts
+**Errors.** Apply section 9 and ADR 0001 before mapping PHP exceptions. For the vertical-tab cases,
+PHP raises an exception and the port must encode and decode the original bytes.
+A parity case with the error class `Milon\Barcode\InvalidBarcodeException` whose message starts
 with `Unsupported barcode type:` must fail in Go with `ErrUnsupportedType`; any other
 `InvalidBarcodeException` with `ErrInvalidCode`, or with `ErrInvalidOption` when it concerns a matrix
 parameter; the class `Milon\Barcode\WrongCheckDigitException` with a `*CheckDigitError`. Where PHP
@@ -958,7 +965,7 @@ content and from permissively licensed implementations (section 0.1). In all cas
 the result.
 
 - Code 39 and Full ASCII Code 39: ISO/IEC 16388; ANSI MH10.8M-1983.
-- Code 93: ANSI/AIM BC5-1995 USS Code 93; ISO/IEC 16387.
+- Code 93: ANSI/AIM BC5-1995 USS Code 93.
 - Code 128: ISO/IEC 15417. GS1-128: GS1 General Specifications (the GS1-128 barcode; section 3 for the
   Application Identifiers). `design/gs1-ai-registry.md` records the accepted identifiers.
 - EAN/UPC: ISO/IEC 15420; GS1 General Specifications (EAN/UPC barcodes).
