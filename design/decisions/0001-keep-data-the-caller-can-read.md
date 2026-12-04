@@ -1,6 +1,6 @@
 # 0001: keep data the caller can read
 
-- **Status:** accepted by the spec writer, 4 December 2026. The release reviewer confirms it.
+- **Status:** accepted. The OSS Orchestrator accepted the decision on 4 December 2026 on the maintainer's behalf; the release reviewer confirms it at the release audit. Both ports of the package, Rust and Go, follow it.
 - **Context:** `design/SPEC.md` sections 1.3, 2 and 9.
 
 ## Context

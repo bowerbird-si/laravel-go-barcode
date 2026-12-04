@@ -49,7 +49,13 @@ Every ability is listed in [`parity.toml`](parity.toml), with the tests that cov
 
 ## Differences from PHP
 
-None yet. Every deliberate difference is listed here, with its reason.
+This package differs from the PHP package where the PHP package changes the caller's data without saying so (`design/decisions/0001-keep-data-the-caller-can-read.md`):
+
+- Codabar keeps the start and stop characters the caller supplies and adds `A` only where they are missing; the PHP package always adds `A` at both ends.
+- Code 39 Full ASCII (`C39E`, `C39E+`) and Code 93 (`C93`) keep lowercase letters; the PHP package uppercases the input first.
+- Code 39 Full ASCII and Code 93 encode the vertical tab (`0x0B`); the PHP package cannot encode it.
+
+Every other deliberate difference is specified in `design/SPEC.md`, section 9, and is listed here as it is implemented.
 
 ## Provenance
 
