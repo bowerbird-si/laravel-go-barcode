@@ -13,7 +13,7 @@ url = "https://github.com/milon/barcode"
 # The fixtures come from their owner, another port of the same package. `scripts/kit parity sync`
 # copies them into `path` and copies the owner's count here; the owner's ability ids are shared.
 count = 205
-source = "github.com/bowerbird-si/laravel-rust-barcode@a12d149eee380b93a09b04245f03abb7dbd26d14:conformance/fixtures"
+source = "github.com/bowerbird-si/laravel-rust-barcode@fcb8a306ec230877942f0d41ada3187c0f9f9eb4:conformance/fixtures"
 path = "testdata/conformance"
 
 [parity]

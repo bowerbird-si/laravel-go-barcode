@@ -6,6 +6,11 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+### Fixed
+
+- The shared conformance fixtures distinguish PHP's empty 2-of-5 output from the required
+  `ErrInvalidCode` and document the expected port behaviour for other deliberate differences.
+
 ### Added
 
 - The package scaffold.

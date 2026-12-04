@@ -197,9 +197,10 @@ narrow-to-wide ratio is 1:2 throughout. The wide positions for each digit match 
 Interleaved 2 of 5, which uses a 1:3 ratio. The pairs are consecutive with no extra gap.
 [Zint Interleaved 2 of 5 reference][zint-interleaved]
 
-Empty `S25` and `I25` consist of the start and stop only, for widths of 15 and 9 modules
-respectively. Empty `S25+` and `I25+` encode `00` between the same guards. The check digit is
-zero and the leading zero makes the digit count even.
+In PHP, empty input produces only the start and stop for `S25` and `I25`, for widths of 15
+and 9 modules respectively. For `S25+` and `I25+`, PHP encodes `00` between the guards.
+The check digit is zero and the leading zero makes the digit count even. Go deliberately rejects
+all four inputs with `ErrInvalidCode` (sections 1.3 and 9, item 4).
 
 PHP dispatches only `S25`, `S25+`, `I25` and `I25+` in this family. Matrix, IATA, Data
 Logic, ITF-14, Leitcode and Identcode have no separate types. The unsupported-type fixtures
@@ -854,7 +855,8 @@ ability is implemented.
    as the standards define.
 4. **Strict input validation** where PHP warns, crashes, hangs or silently changes data:
    - longer input for `EAN2`, `EAN5`, `EAN8`, `EAN13`, `UPCA` and `UPCE` is rejected (PHP cuts it);
-   - empty input is rejected where section 1.3 says so (PHP derives a symbol from it);
+   - empty input is rejected where section 1.3 says so, including for `S25`, `S25+`, `I25` and
+     `I25+` (PHP derives a symbol from it);
    - letters in `POSTNET`, `PLANET` and `IMB`, and punctuation in `RMS4CC` and `KIX`, are rejected;
    - `PHARMA` and `PHARMA2T` enforce the range of the standard (PHP has none; `PHARMA2T` never
      returns for 0, empty or non-numeric input);
@@ -865,7 +867,8 @@ ability is implemented.
    file ID of a macro is a number from 0 to 899 (PHP coerces values silently and takes any text as
    the file ID).
 6. **Matrix symbols.** Version, mask, compaction and dimensions are the port's choice. The PHP output
-   of a QR symbol changes from run to run.
+   of a QR symbol changes from run to run. Go accepts the two literal QR payload bytes `0x5C 0x30`,
+   which PHP rejects.
 7. **Macro PDF417** follows the standard's control block (section 3), which standard decoders read
    back; PHP's control block carries the file ID in text compaction, which decoders misread.
 8. **Negative padding** is `ErrInvalidOption`; PHP clamps it to 0.
@@ -896,8 +899,10 @@ owner's. Until a fixture set is synced, no parity claim is made.
 **Fixture fields.** `testdata/conformance/manifest.json` records the provenance and the case count.
 `testdata/conformance/cases/<group>.json` holds the cases. A case has `id`, `ability`, `surface`
 (`1d` or `2d`), `method`, `input` (`code`, `type`, `w`, `h`, `color`, `showCode`, `bgcolor`,
-`filename`, and for QR codes a `seed` that the port ignores), `expected`, and sometimes `notes`. The
-expected values a test compares are:
+`filename`, and for QR codes a `seed` that the port ignores), `expected`, and sometimes `notes`.
+`expected` always records PHP's result. Notes on deliberate differences give the verdict for Go
+where it differs. The four cases in `1d_deliberate_differences.json` must fail with `ErrInvalidCode`.
+For shared behaviour, the values a test compares are:
 
 | Field | Meaning | Rule for Go output |
 | --- | --- | --- |
