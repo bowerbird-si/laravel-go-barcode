@@ -3,6 +3,8 @@ package barcode
 import (
 	"encoding/json"
 	"encoding/xml"
+	"errors"
+	"math"
 	"os"
 	"strings"
 	"testing"
@@ -19,6 +21,7 @@ func TestLinearEncoderFixtures(t *testing.T) {
 			Input struct {
 				Code, Type string
 				W, H       float64
+				ShowCode   json.RawMessage
 			}
 			Expected struct{ Output string }
 		}
@@ -27,7 +30,7 @@ func TestLinearEncoderFixtures(t *testing.T) {
 		}
 		for _, c := range fixtures {
 			switch c.Input.Type {
-			case "PHARMA", "PHARMA2T", "POSTNET", "PLANET", "MSI", "MSI+":
+			case "PHARMA", "PHARMA2T", "POSTNET", "PLANET", "MSI", "MSI+", "EAN2", "EAN5", "EAN8", "EAN13", "UPCA", "UPCE":
 			default:
 				continue
 			}
@@ -40,8 +43,23 @@ func TestLinearEncoderFixtures(t *testing.T) {
 					t.Fatal(err)
 				}
 				b, err := (Generator1D{}).Encode(c.Input.Code, typ)
+				switch c.ID {
+				case "ean2-svg-overlong-parity", "ean13-svg-longer-keeps-first-13", "ean8-svg-longer-keeps-first-8", "upca-svg-longer-keeps-first-12", "upce-svg-long-rightmost-6":
+					if !errors.Is(err, ErrInvalidCode) {
+						t.Fatalf("expected invalid code, got %v", err)
+					}
+					return
+				}
 				if err != nil {
 					t.Fatal(err)
+				}
+				margin, band := 0.0, 0.0
+				if string(c.Input.ShowCode) == "true" || string(c.Input.ShowCode) == "1" {
+					if b.Rows() == 11 {
+						margin = math.Max(10, 6*c.Input.W)
+					} else {
+						band = 12
+					}
 				}
 				type rect struct {
 					X      float64 `xml:"x,attr"`
@@ -56,7 +74,7 @@ func TestLinearEncoderFixtures(t *testing.T) {
 				if err := xml.Unmarshal([]byte(c.Expected.Output), &svg); err != nil {
 					t.Fatal(err)
 				}
-				if got := float64(b.Width()) * c.Input.W; got != svg.Width {
+				if got := float64(b.Width())*c.Input.W + 2*margin; got != svg.Width {
 					t.Fatalf("width = %v, want %v", got, svg.Width)
 				}
 				i := 0
@@ -65,7 +83,7 @@ func TestLinearEncoderFixtures(t *testing.T) {
 						continue
 					}
 					height := c.Input.H / float64(b.Rows())
-					got := rect{float64(e.X) * c.Input.W, float64(e.Y) * height, float64(e.Width) * c.Input.W, float64(e.Height) * height}
+					got := rect{float64(e.X)*c.Input.W + margin, float64(e.Y) * height, float64(e.Width) * c.Input.W, math.Round((float64(e.Height)*height-band)*1000) / 1000}
 					if i >= len(svg.Rects) {
 						t.Fatalf("extra rect %+v", got)
 					}

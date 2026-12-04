@@ -49,10 +49,11 @@ type Element struct {
 
 // Bars is an immutable encoded linear symbol.
 type Bars struct {
-	typ         Type1D
-	code        string
-	width, rows int
-	elements    []Element
+	typ          Type1D
+	code         string
+	width, rows  int
+	elements     []Element
+	retailDigits string
 }
 
 // Code returns the original input.
@@ -104,6 +105,8 @@ func (Generator1D) Encode(code string, typ Type1D) (Bars, error) {
 		return encodeMSI(code, typ)
 	case POSTNET, PLANET:
 		return encodePostnet(code, typ)
+	case EAN2, EAN5, EAN8, EAN13, UPCA, UPCE:
+		return encodeRetail(code, typ)
 	default:
 		return Bars{}, ErrUnsupportedType
 	}
