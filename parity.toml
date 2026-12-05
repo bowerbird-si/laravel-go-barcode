@@ -17,7 +17,7 @@ source = "github.com/bowerbird-si/laravel-rust-barcode@7777596f409c70e9750223e21
 path = "testdata/conformance"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-05
 
 # The ability rows come from the owner: `scripts/kit parity sync` adds them as planned rows. Set each
@@ -26,368 +26,429 @@ verified = 2026-12-05
 [[ability]]
 id = "1d.c39"
 upstream = "DNS1D type C39 (Code 39)"
-status = "planned"
+status = "covered"
 core = true
+tests = ["linear_conformance_test.go::TestLinearConformance/c39-svg-default", "linear_conformance_test.go::TestLinearConformance/err-c39-invalid-char"]
 
 [[ability]]
 id = "1d.c39_plus"
 upstream = "DNS1D type C39+ (Code 39 with mod-43 checksum)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/c39-plus-html", "linear_conformance_test.go::TestLinearConformance/c39-plus-svg"]
 
 [[ability]]
 id = "1d.c39e"
 upstream = "DNS1D type C39E (Code 39 Extended)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/c39e-svg-control-byte", "linear_conformance_test.go::TestLinearConformance/c39e-svg-hello", "linear_conformance_test.go::TestLinearConformance/c39e-svg-lowercase-vs-upper"]
 
 [[ability]]
 id = "1d.c39e_plus"
 upstream = "DNS1D type C39E+ (Code 39 Extended with checksum)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/c39e-plus-svg", "linear_conformance_test.go::TestLinearConformance/c39e-plus-svg-hello", "linear_conformance_test.go::TestLinearConformance/c39e-plus-svg-lowercase"]
 
 [[ability]]
 id = "1d.c93"
 upstream = "DNS1D type C93 (Code 93)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/c93-html", "linear_conformance_test.go::TestLinearConformance/c93-png", "linear_conformance_test.go::TestLinearConformance/c93-svg-basic"]
 
 [[ability]]
 id = "1d.s25"
 upstream = "DNS1D type S25 (Standard 2 of 5)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/s25-svg-all-digits", "linear_conformance_test.go::TestLinearConformance/s25-svg-guards-only", "linear_conformance_test.go::TestLinearConformance/s25-svg-odd-padded"]
 
 [[ability]]
 id = "1d.s25_plus"
 upstream = "DNS1D type S25+ (Standard 2 of 5 with checksum)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/s25-plus-html", "linear_conformance_test.go::TestLinearConformance/s25-plus-svg", "linear_conformance_test.go::TestLinearConformance/s25-plus-svg-all-digits"]
 
 [[ability]]
 id = "1d.i25"
 upstream = "DNS1D type I25 (Interleaved 2 of 5)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/i25-svg-all-digits-in-both-positions", "linear_conformance_test.go::TestLinearConformance/i25-svg-even", "linear_conformance_test.go::TestLinearConformance/i25-svg-guards-only"]
 
 [[ability]]
 id = "1d.i25_plus"
 upstream = "DNS1D type I25+ (Interleaved 2 of 5 with checksum)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/i25-plus-png", "linear_conformance_test.go::TestLinearConformance/i25-plus-svg", "linear_conformance_test.go::TestLinearConformance/i25-plus-svg-all-digits-in-both-positions"]
 
 [[ability]]
 id = "1d.c128"
 upstream = "DNS1D type C128 (Code 128, automatic code sets A/B/C)"
-status = "planned"
+status = "covered"
 core = true
+tests = ["linear_conformance_test.go::TestLinearConformance/c128-auto-html-stop-zero-width", "linear_conformance_test.go::TestLinearConformance/c128-auto-png-white-bg", "linear_conformance_test.go::TestLinearConformance/c128-auto-svg-control-shift"]
 
 [[ability]]
 id = "1d.c128a"
 upstream = "DNS1D type C128A (Code 128 code set A)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/c128a-svg", "linear_conformance_test.go::TestLinearConformance/err-c128a-lowercase"]
 
 [[ability]]
 id = "1d.c128b"
 upstream = "DNS1D type C128B (Code 128 code set B)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/c128b-svg", "linear_conformance_test.go::TestLinearConformance/err-c128b-control"]
 
 [[ability]]
 id = "1d.c128c"
 upstream = "DNS1D type C128C (Code 128 code set C)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/c128c-svg-digits", "linear_conformance_test.go::TestLinearConformance/c128c-svg-fnc1-digits", "linear_conformance_test.go::TestLinearConformance/err-c128c-letters"]
 
 [[ability]]
 id = "1d.gs1_128"
 upstream = "DNS1D type GS1-128 (parenthesized application identifiers)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/gs1-128-html", "linear_conformance_test.go::TestLinearConformance/gs1-128-svg-fixed-and-variable", "linear_conformance_test.go::TestLinearConformance/gs1-128-svg-two-variable-ais"]
 
 [[ability]]
 id = "1d.ean2"
 upstream = "DNS1D type EAN2 (2-digit add-on)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/ean2-svg-all-parities", "linear_conformance_test.go::TestLinearConformance/ean2-svg-overlong-parity", "linear_conformance_test.go::TestLinearConformance/ean2-svg-single-digit"]
 
 [[ability]]
 id = "1d.ean5"
 upstream = "DNS1D type EAN5 (5-digit add-on)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/ean5-svg-five-digits", "linear_conformance_test.go::TestLinearConformance/ean5-svg-padded"]
 
 [[ability]]
 id = "1d.ean8"
 upstream = "DNS1D type EAN8"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/ean8-png-retail-hri", "linear_conformance_test.go::TestLinearConformance/ean8-svg-auto-check-retail-hri", "linear_conformance_test.go::TestLinearConformance/ean8-svg-longer-keeps-first-8"]
 
 [[ability]]
 id = "1d.ean13"
 upstream = "DNS1D type EAN13"
-status = "planned"
+status = "covered"
 core = true
+tests = ["linear_conformance_test.go::TestLinearConformance/ean13-png-retail-hri", "linear_conformance_test.go::TestLinearConformance/ean13-svg-12-digit-auto-check", "linear_conformance_test.go::TestLinearConformance/ean13-svg-13-digit-no-hri"]
 
 [[ability]]
 id = "1d.upca"
 upstream = "DNS1D type UPCA"
-status = "planned"
+status = "covered"
 core = true
+tests = ["linear_conformance_test.go::TestLinearConformance/upca-png-retail-hri", "linear_conformance_test.go::TestLinearConformance/upca-svg-11-digit-auto-check", "linear_conformance_test.go::TestLinearConformance/upca-svg-longer-keeps-first-12"]
 
 [[ability]]
 id = "1d.upce"
 upstream = "DNS1D type UPCE"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/upce-png-retail-hri", "linear_conformance_test.go::TestLinearConformance/upce-svg-6-digit-end-0", "linear_conformance_test.go::TestLinearConformance/upce-svg-6-digit-end-3"]
 
 [[ability]]
 id = "1d.msi"
 upstream = "DNS1D type MSI"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/msi-svg-digits-and-hex", "linear_conformance_test.go::TestLinearConformance/err-msi-lowercase"]
 
 [[ability]]
 id = "1d.msi_plus"
 upstream = "DNS1D type MSI+ (modulo-11 checksum)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/msi-plus-svg-check-ten", "linear_conformance_test.go::TestLinearConformance/msi-plus-svg-mod11", "linear_conformance_test.go::TestLinearConformance/msi-plus-svg-zero-remainder"]
 
 [[ability]]
 id = "1d.postnet"
 upstream = "DNS1D type POSTNET"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/postnet-png-two-heights", "linear_conformance_test.go::TestLinearConformance/postnet-svg-5-digit", "linear_conformance_test.go::TestLinearConformance/postnet-svg-9-digit-hyphen"]
 
 [[ability]]
 id = "1d.planet"
 upstream = "DNS1D type PLANET"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/planet-png-two-heights", "linear_conformance_test.go::TestLinearConformance/planet-svg-11-digit"]
 
 [[ability]]
 id = "1d.rms4cc"
 upstream = "DNS1D type RMS4CC (Royal Mail 4-state)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/rms4cc-png-four-states", "linear_conformance_test.go::TestLinearConformance/rms4cc-svg-alnum-lowercase"]
 
 [[ability]]
 id = "1d.kix"
 upstream = "DNS1D type KIX"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/kix-png-four-states", "linear_conformance_test.go::TestLinearConformance/kix-svg-alnum"]
 
 [[ability]]
 id = "1d.imb"
 upstream = "DNS1D type IMB (Intelligent Mail barcode)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/imb-png-four-states", "linear_conformance_test.go::TestLinearConformance/imb-svg-routing-11", "linear_conformance_test.go::TestLinearConformance/imb-svg-routing-5"]
 
 [[ability]]
 id = "1d.codabar"
 upstream = "DNS1D type CODABAR"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/codabar-svg-already-wrapped-and-symbols", "linear_conformance_test.go::TestLinearConformance/codabar-svg-caller-start-only", "linear_conformance_test.go::TestLinearConformance/codabar-svg-caller-start-stop-b"]
 
 [[ability]]
 id = "1d.code11"
 upstream = "DNS1D type CODE11"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/code11-svg-c-and-k-check", "linear_conformance_test.go::TestLinearConformance/code11-svg-c-check-only", "linear_conformance_test.go::TestLinearConformance/code11-svg-k-equals-10-dash"]
 
 [[ability]]
 id = "1d.pharma"
 upstream = "DNS1D type PHARMA (Pharmacode)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/pharma-svg-basic", "linear_conformance_test.go::TestLinearConformance/pharma-svg-max-standard", "linear_conformance_test.go::TestLinearConformance/pharma-svg-narrow-pair"]
 
 [[ability]]
 id = "1d.pharma2t"
 upstream = "DNS1D type PHARMA2T (two-track Pharmacode)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/pharma2t-png-three-states", "linear_conformance_test.go::TestLinearConformance/pharma2t-svg-lower-upper", "linear_conformance_test.go::TestLinearConformance/pharma2t-svg-three-states"]
 
 [[ability]]
 id = "2d.qrcode"
 upstream = "DNS2D type QRCODE and QRCODE,L|M|Q|H"
-status = "planned"
+status = "covered"
 core = true
+tests = ["matrix_qr_test.go::TestQRCodeRoundTrip", "render_vector_test.go::TestMatrixVectorFixtureGrids/qr-svg-default-l"]
 
 [[ability]]
 id = "2d.datamatrix"
 upstream = "DNS2D type DATAMATRIX"
-status = "planned"
+status = "covered"
 core = true
+tests = ["matrix_dm_test.go::TestDataMatrixRoundTrip", "render_vector_test.go::TestMatrixVectorFixtureGrids/datamatrix-svg-ascii"]
 
 [[ability]]
 id = "2d.pdf417"
 upstream = "DNS2D type PDF417 and PDF417,aspect,ecc"
-status = "planned"
+status = "covered"
 core = true
+tests = ["matrix_pdf417_test.go::TestPDF417RoundTrip", "render_vector_test.go::TestMatrixVectorFixtureGrids/pdf417-svg-default"]
 
 [[ability]]
 id = "2d.pdf417.macro"
 upstream = "DNS2D type PDF417,aspect,ecc,total,index,file-id,o0..o6 (Macro PDF417)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["aligned_fixture_test.go::TestAlignedBarcodeVerdicts/pdf417-macro-svg-comma-escape-0xff", "aligned_fixture_test.go::TestAlignedBarcodeVerdicts/pdf417-macro-svg-final-segment", "aligned_fixture_test.go::TestAlignedBarcodeVerdicts/pdf417-macro-svg-segment-0"]
 
 [[ability]]
 id = "1d.output.svg"
 upstream = "DNS1D::getBarcodeSVG(code, type, w = 2, h = 30, color = 'black', showCode = true, inline = false)"
-status = "planned"
+status = "covered"
 core = true
+tests = ["linear_conformance_test.go::TestLinearConformance/c39-svg-lowercase-and-fractional"]
 
 [[ability]]
 id = "1d.output.svg.inline"
 upstream = "DNS1D::getBarcodeSVG(..., inline = true) omits the XML declaration and doctype"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/c39-svg-inline-no-hri"]
 
 [[ability]]
 id = "1d.output.html"
 upstream = "DNS1D::getBarcodeHTML(code, type, w = 2, h = 30, color = 'black', showCode = 0)"
-status = "planned"
+status = "covered"
 core = true
+tests = ["linear_conformance_test.go::TestLinearConformance/c39-html-hidden-hri"]
 
 [[ability]]
 id = "1d.output.png"
 upstream = "DNS1D::getBarcodePNG(code, type, w, h, color, showCode, bgcolor) returns base64"
-status = "planned"
+status = "covered"
 core = true
+tests = ["linear_conformance_test.go::TestLinearConformance/c39-png-transparent"]
 
 [[ability]]
 id = "1d.output.png_path"
 upstream = "DNS1D::getBarcodePNGPath(..., filename = null)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["laravelbarcode/store_test.go::TestStoreFormatsAndNames/file-1d-png-path-default-slug"]
 
 [[ability]]
 id = "1d.output.png_uri"
 upstream = "DNS1D::getBarcodePNGUri(code, type, w, h, color)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["laravelbarcode/store_test.go::TestStoreFormatsAndNames/file-1d-png-uri"]
 
 [[ability]]
 id = "1d.output.jpg"
 upstream = "DNS1D::getBarcodeJPG(code, type, w, h, color, showCode) returns base64"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/c39-jpg-basic", "linear_conformance_test.go::TestLinearConformance/upca-jpg-showcode-non-retail"]
 
 [[ability]]
 id = "1d.output.jpg_path"
 upstream = "DNS1D::getBarcodeJPGPath(..., filename = null)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["laravelbarcode/store_test.go::TestStoreFormatsAndNames/file-1d-jpg-path-custom-jpeg-ext"]
 
 [[ability]]
 id = "1d.output.jpg_uri"
 upstream = "DNS1D::getBarcodeJPGUri(code, type, w, h, color)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["laravelbarcode/store_test.go::TestStoreFormatsAndNames/file-1d-jpg-uri"]
 
 [[ability]]
 id = "1d.hri.default"
 upstream = "1D human-readable code under the bars (showCode, non-EAN/UPC)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/c39-html-bool-hri", "linear_conformance_test.go::TestLinearConformance/c39-html-fontsize-16-padding", "linear_conformance_test.go::TestLinearConformance/c39-png-with-hri"]
 
 [[ability]]
 id = "1d.hri.ean_upc"
 upstream = "Retail EAN-8, EAN-13, UPC-A and UPC-E layout: taller guard bars and split digits"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/ean13-html-retail-hri", "linear_conformance_test.go::TestLinearConformance/ean8-html-retail-hri", "linear_conformance_test.go::TestLinearConformance/upca-html-retail-hri"]
 
 [[ability]]
 id = "1d.padding"
 upstream = "DNS1D::setPadding / getPadding (quiet zone)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/c39-svg-negative-padding", "linear_conformance_test.go::TestLinearConformance/c39-svg-padding", "linear_conformance_test.go::TestLinearConformance/c39-svg-padding-fractional-w"]
 
 [[ability]]
 id = "1d.bgcolor"
 upstream = "DNS1D::getBarcodePNG bgcolor (transparent by default)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["linear_conformance_test.go::TestLinearConformance/c39-png-solid-bgcolor-and-padding"]
 
 [[ability]]
 id = "2d.output.svg"
 upstream = "DNS2D::getBarcodeSVG(code, type, w = 3, h = 3, color = 'black')"
-status = "planned"
+status = "covered"
 core = true
+tests = ["render_vector_test.go::TestMatrixVectorFixtureGrids/qr-svg-default-l"]
 
 [[ability]]
 id = "2d.output.html"
 upstream = "DNS2D::getBarcodeHTML(code, type, w = 10, h = 10, color = 'black')"
-status = "planned"
+status = "covered"
 core = true
+tests = ["render_vector_test.go::TestMatrixVectorFixtureGrids/qr-html-default"]
 
 [[ability]]
 id = "2d.output.png"
 upstream = "DNS2D::getBarcodePNG(code, type, w, h, color, bgcolor) returns base64"
-status = "planned"
+status = "covered"
 core = true
+tests = ["matrix_conformance_test.go::TestMatrixRasterAndErrors/datamatrix-png-one-pixel-module", "matrix_conformance_test.go::TestMatrixRasterAndErrors/qr-png-transparent"]
 
 [[ability]]
 id = "2d.output.png_path"
 upstream = "DNS2D::getBarcodePNGPath(..., filename = null)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["laravelbarcode/store_test.go::TestStoreFormatsAndNames/file-2d-png-path-default-slug", "laravelbarcode/store_test.go::TestStoreFormatsAndNames/file-2d-png-path-same-symbol-in-memory"]
 
 [[ability]]
 id = "2d.output.png_uri"
 upstream = "DNS2D::getBarcodePNGUri(code, type, w, h, color)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["laravelbarcode/store_test.go::TestStoreFormatsAndNames/file-2d-png-uri"]
 
 [[ability]]
 id = "2d.padding"
 upstream = "DNS2D::setPadding / getPadding (quiet zone)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["render_vector_test.go::TestMatrixVectorFixtureGrids/qr-svg-padding"]
 
 [[ability]]
 id = "2d.bgcolor"
 upstream = "DNS2D::getBarcodePNG bgcolor (transparent by default)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["matrix_conformance_test.go::TestMatrixRasterAndErrors/qr-png-bgcolor-and-padding"]
 
 [[ability]]
 id = "2d.logo"
 upstream = "DNS2D::setLogo(path, widthPercent) / getLogoPath (centred logo on PNG output)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["matrix_conformance_test.go::TestMatrixRasterAndErrors/qr-png-logo-clamped-high", "matrix_conformance_test.go::TestMatrixRasterAndErrors/qr-png-logo-default"]
 
 [[ability]]
 id = "common.type_case_insensitive"
 upstream = "Barcode type names match without regard to ASCII case (strtoupper)"
-status = "planned"
+status = "covered"
 core = false
+tests = ["render_vector_test.go::TestMatrixVectorFixtureGrids/qr-svg-case-insensitive-prefix", "linear_conformance_test.go::TestLinearConformance/type-case-insensitive-1d", "linear_conformance_test.go::TestLinearConformance/err-1d-type-trailing-space"]
 
 [[ability]]
 id = "common.store_path"
 upstream = "setStorPath, config('barcode.store_path') and the temp-directory fallback"
-status = "planned"
+status = "covered"
 core = false
+tests = ["laravelbarcode/package_test.go::TestStoreConfig", "laravelbarcode/store_test.go::TestStoreFormatsAndNames"]
 
 [[ability]]
 id = "common.filename_sanitize"
 upstream = "Custom filename: directory stripped, image extension removed, slug of the code as default"
-status = "planned"
+status = "covered"
 core = false
+tests = ["laravelbarcode/store_test.go::TestStoreFormatsAndNames/file-1d-png-path-custom-sanitized", "laravelbarcode/store_test.go::TestStoreFormatsAndNames/file-2d-png-path-custom-filename"]
 
 [[ability]]
 id = "common.error.invalid_barcode"
 upstream = "InvalidBarcodeException (unsupported type, encoding failure with a hint)"
-status = "planned"
+status = "covered"
 core = true
+tests = ["linear_conformance_test.go::TestLinearConformance/err-1d-unsupported-2of5-data-logic", "linear_conformance_test.go::TestLinearConformance/err-1d-unsupported-2of5-iata", "linear_conformance_test.go::TestLinearConformance/err-1d-unsupported-2of5-identcode"]
 
 [[ability]]
 id = "common.error.wrong_check_digit"
 upstream = "WrongCheckDigitException on an EAN-8, EAN-13 or UPC-A check-digit mismatch"
-status = "planned"
+status = "covered"
 core = false
+tests = ["aligned_fixture_test.go::TestAlignedBarcodeVerdicts/err-wrong-check-digit-nonzero", "aligned_fixture_test.go::TestAlignedBarcodeVerdicts/err-wrong-check-digit-zero"]
 
 [[ability]]
 id = "1d.codabar.caller_start_stop"
@@ -444,44 +505,54 @@ tests = [
 [[ability]]
 id = "common.security.markup_escape"
 upstream = "The code text and colour go into SVG and HTML unescaped"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Rendered labels are escaped and CSS colors are validated before interpolation."
+tests = ["render_limits_test.go::TestMarkupEscaping"]
 
 [[ability]]
 id = "common.security.bounds"
 upstream = "Unbounded dimensions, padding and logo size"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Input sizes, render dimensions and logo sizes are bounded before encoding or raster allocation."
+tests = ["render_limits_test.go::TestRenderingLimits"]
 
 [[ability]]
 id = "laravel.config.store_path"
 upstream = "config('barcode.store_path') (publishable config file)"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Laravel for Go takes an existing store directory through the programmatic StoreDir option."
+tests = ["laravelbarcode/package_test.go::TestStoreConfig"]
 
 [[ability]]
 id = "laravel.provider"
 upstream = "BarcodeServiceProvider::register / boot / provides"
-status = "planned"
+status = "covered"
 core = true
+tests = ["laravelbarcode/package_test.go::TestLaravelBarcodeIntegration"]
 
 [[ability]]
 id = "laravel.facade.dns1d"
 upstream = "DNS1D facade (container singleton 'DNS1D')"
-status = "planned"
+status = "covered"
 core = true
+tests = ["laravelbarcode/package_test.go::TestLaravelBarcodeIntegration"]
 
 [[ability]]
 id = "laravel.facade.dns2d"
 upstream = "DNS2D facade (container singleton 'DNS2D')"
-status = "planned"
+status = "covered"
 core = true
+tests = ["laravelbarcode/package_test.go::TestLaravelBarcodeIntegration"]
 
 [[ability]]
 id = "laravel.html_safe"
 upstream = "Documented Blade use: {!! DNS1D::getBarcodeHTML(...) !!}"
-status = "planned"
+status = "covered"
 core = false
+tests = ["laravelbarcode/package_test.go::TestLaravelBarcodeIntegration"]
 
 [[ability]]
 id = "1d.two_of_five.empty"
@@ -494,11 +565,15 @@ tests = ["linear_fixture_test.go::TestLinearEncoderFixtures"]
 [[ability]]
 id = "common.padding.negative"
 upstream = "PHP silently clamps negative padding to zero"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Negative padding returns ErrInvalidOption."
+tests = ["aligned_fixture_test.go::TestAlignedBarcodeVerdicts/c39-svg-negative-padding"]
 
 [[ability]]
 id = "2d.qrcode.literal_backslash_zero"
 upstream = "PHP rejects the two-byte QR payload consisting of a backslash and a zero"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Both bytes are ordinary payload and must round-trip."
+tests = ["aligned_fixture_test.go::TestAlignedBarcodeVerdicts/err-qr-literal-backslash-zero"]

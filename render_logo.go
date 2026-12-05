@@ -82,7 +82,9 @@ func (l barcodeLogo) overlay(dst *image.NRGBA) {
 		w = max(1, int(math.Round(float64(w)*ratio)))
 		h = max(1, int(math.Round(float64(h)*ratio)))
 	}
-	box := image.Rect(cw/2-(w+2*margin)/2, ch/2-(h+2*margin)/2, cw/2-(w+2*margin)/2+w+2*margin, ch/2-(h+2*margin)/2+h+2*margin)
+	bw, bh := w+2*margin, h+2*margin
+	left, top := (cw-bw)/2, (ch-bh)/2
+	box := image.Rect(left, top, left+bw, top+bh)
 	draw.Draw(dst, box, image.NewUniform(color.White), image.Point{}, draw.Src)
 	for y := range h {
 		for x := range w {

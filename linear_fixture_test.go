@@ -31,6 +31,11 @@ func TestLinearEncoderFixtures(t *testing.T) {
 		for _, c := range fixtures {
 			switch c.Input.Type {
 			case "PHARMA", "PHARMA2T", "POSTNET", "PLANET", "MSI", "MSI+", "EAN2", "EAN5", "EAN8", "EAN13", "UPCA", "UPCE", "S25", "S25+", "I25", "I25+":
+			case "CODABAR":
+				if c.ID != "codabar-svg-digits" {
+					continue
+				}
+			case "CODE11", "RMS4CC", "KIX", "IMB", "GS1-128":
 			default:
 				continue
 			}

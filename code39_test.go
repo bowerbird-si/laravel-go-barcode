@@ -73,34 +73,38 @@ func TestCode39AndRetailVectorFixtures(t *testing.T) {
 func TestCode39And93FullASCIIRoundTrip(t *testing.T) {
 	for _, typ := range []Type1D{C39E, C39EPlus, C93} {
 		t.Run(typ.String(), func(t *testing.T) {
-			const code = "aZ\x0b!@:/+$%"
-			g, err := New1D(Padding(24), Background(color.NRGBA{R: 255, G: 255, B: 255, A: 255}))
-			if err != nil {
-				t.Fatal(err)
-			}
-			data, err := g.PNG(code, typ)
-			if err != nil {
-				t.Fatal(err)
-			}
-			img, err := png.Decode(bytes.NewReader(data))
-			if err != nil {
-				t.Fatal(err)
-			}
-			bitmap, err := gozxing.NewBinaryBitmapFromImage(img)
-			if err != nil {
-				t.Fatal(err)
-			}
-			var reader gozxing.Reader = oned.NewCode39ReaderWithFlags(typ == C39EPlus, true)
-			if typ == C93 {
-				reader = oned.NewCode93Reader()
-			}
-			result, err := reader.Decode(bitmap, nil)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if result.GetText() != code {
-				t.Fatalf("decoded %q, want %q", result.GetText(), code)
-			}
+			assertExtendedReadback(t, "aZ\x0b!@:/+$%", typ)
 		})
+	}
+}
+
+func assertExtendedReadback(t *testing.T, code string, typ Type1D) {
+	t.Helper()
+	g, err := New1D(Padding(24), Background(color.NRGBA{R: 255, G: 255, B: 255, A: 255}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := g.PNG(code, typ)
+	if err != nil {
+		t.Fatal(err)
+	}
+	img, err := png.Decode(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	bitmap, err := gozxing.NewBinaryBitmapFromImage(img)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var reader gozxing.Reader = oned.NewCode39ReaderWithFlags(typ == C39EPlus, true)
+	if typ == C93 {
+		reader = oned.NewCode93Reader()
+	}
+	result, err := reader.Decode(bitmap, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.GetText() != code {
+		t.Fatalf("decoded %q, want %q", result.GetText(), code)
 	}
 }

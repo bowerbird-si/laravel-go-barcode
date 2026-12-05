@@ -103,8 +103,18 @@ func (Generator1D) Encode(code string, typ Type1D) (Bars, error) {
 		return encodeCode39(code, typ)
 	case C93:
 		return encodeCode93(code)
+	case Codabar:
+		return encodeCodabar(code)
+	case Code11:
+		return encodeCode11(code)
+	case RMS4CC, KIX:
+		return encodeRoyalMail(code, typ)
+	case IMB:
+		return encodeIMB(code)
 	case C128, C128A, C128B, C128C:
 		return encodeCode128(code, typ)
+	case GS1128:
+		return encodeGS1(code)
 	case Pharma, Pharma2T:
 		return encodePharma(code, typ)
 	case MSI, MSIPlus:
