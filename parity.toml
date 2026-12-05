@@ -13,12 +13,12 @@ url = "https://github.com/milon/barcode"
 # The fixtures come from their owner, another port of the same package. `scripts/kit parity sync`
 # copies them into `path` and copies the owner's count here; the owner's ability ids are shared.
 count = 205
-source = "github.com/bowerbird-si/laravel-rust-barcode@5725ca9fb76fb6549c703582752daeb97a5e5977:conformance/fixtures"
+source = "github.com/bowerbird-si/laravel-rust-barcode@7777596f409c70e9750223e21ef2fc09ea340bfa:conformance/fixtures"
 path = "testdata/conformance"
 
 [parity]
 level = "partial"
-verified = 2026-12-04
+verified = 2026-12-05
 
 # The ability rows come from the owner: `scripts/kit parity sync` adds them as planned rows. Set each
 # row's status and tests for this port; the ids stay the owner's.
@@ -490,3 +490,15 @@ status = "diverged"
 core = false
 reason = "Both ports require at least one input digit, including the check-digit variants (design/SPEC.md section 1.3)."
 tests = ["linear_fixture_test.go::TestLinearEncoderFixtures"]
+
+[[ability]]
+id = "common.padding.negative"
+upstream = "PHP silently clamps negative padding to zero"
+status = "planned"
+core = false
+
+[[ability]]
+id = "2d.qrcode.literal_backslash_zero"
+upstream = "PHP rejects the two-byte QR payload consisting of a backslash and a zero"
+status = "planned"
+core = false

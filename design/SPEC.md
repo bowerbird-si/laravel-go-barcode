@@ -231,11 +231,26 @@ encoder must produce exactly this symbol structure:
    there; another FNC character in that position is `ErrInvalidCode`).
 5. Entering Subset C uses the Code C symbol. Leaving it uses Code A or Code B, also for a single
    character (so the last digit of an odd digit run follows a Code B or Code A symbol).
-6. Changing between Subsets A and B uses the Shift symbol when the new section is a single character;
-   the encoder then stays in its previous subset. A longer section uses Code A or Code B.
+6. Change between Subsets A and B using the active-subset rules below. These rules override
+   the nominal text sections in step 3 wherever necessary to preserve the input.
 7. The check symbol is the sum of the symbol values with their weights, modulo 103. The start symbol
    and the first symbol after it each have weight 1; every further symbol has the weight of the one
    before plus 1. The check symbol is followed by the stop pattern of 13 modules.
+
+In automatic `C128`, track the active subset after each codeword. `SHIFT` selects the other
+alphabet (A or B) for exactly the next data codeword, then the active subset resumes. Use one
+`SHIFT` for an isolated byte that needs the other alphabet. If the run contains two or more bytes
+that need the other alphabet, use one Code A or Code B latch for the run. Subset A is needed for
+`0x00`–`0x1F` and Subset B for `0x60`–`0x7F`. In a corrected run, encode bytes shared by A and B
+in the latched subset. Stay there until another byte or a Subset C digit run requires a change.
+Keep the existing selection for cases that already decode correctly, and the same checksum and
+stop rules for all cases.
+
+In particular, while B is active, PHP can emit one `SHIFT` before a run of control bytes
+(`0x00`–`0x1F`) and then write the rest of the run as if A remained active. For fixture
+`c128-auto-svg-two-controls` the three-control run `03 04 04` becomes `03 64 64`. Both ports latch
+to A for the run and encode the final `42`, which is available in A, without switching back.
+The bytes recovered must be `41 42 03 04 04 42` (section 9, ADR 0001).
 
 The stop pattern is emitted as bars of widths 2, 3 and 1, then one narrow space, a bar of width 2, and
 two further dark elements of width 0. The port lists these two zero-width dark elements in the encoded
@@ -336,8 +351,10 @@ and column sums of the character values (0 to 5) in the standard's 6 by 6 table,
 the check character. The symbol is a start bar, four bars per character, and a stop bar. The vertical
 scale is 3.
 
-**KIX** — PostNL KIX. Input as `RMS4CC`; no start bar, stop bar or check character. The vertical scale
-is 3.
+**KIX** — PostNL KIX. Input as `RMS4CC`, without a check character or start bar. The vertical
+scale is 3. KIX has no stop bar. Its one-module spaces follow each bar, including the final
+data bar, for 8 modules per character. The last space is part of the symbol width,
+separate from any renderer padding.
 
 **IMB** — USPS-B-3200. Input is 20 digits, optionally followed by a hyphen and a routing code of 5, 9
 or 11 digits. Any other form fails with `ErrInvalidCode`. The tracking code and the routing code are
@@ -366,6 +383,11 @@ characters (11 or more), check digit `K` follows, computed over input and `C` wi
 upwards, cycling back to 1 after 9, modulo 11, again with 10 as `-`. Characters have the narrow and
 wide pattern of the standard, between the start and stop characters. Bars fill the full height. The
 threshold was verified: 10 characters of input give one check digit, 11 give two.
+
+The Code 11 stop has five alternating runs in modules, starting with a bar:
+`1, 1, 2, 2, 1` (7 modules). PHP then leaves a 1-module blank after the last bar.
+Include this gap in the symbol width even when padding is zero, for 8 modules total
+from the start of the stop to the right edge. All three SVG fixtures show this layout.
 
 **PHARMA** — Laetus Pharmacode, one-track. Input is a decimal integer from 3 to 131070; leading zeros
 are allowed; anything else, including a non-numeric string, fails with `ErrInvalidCode`. The value is
@@ -892,6 +914,11 @@ ability is implemented.
 16. **Laravel for Go** configuration is programmatic (`laravelbarcode.New`); PHP publishes a config
     file with one key.
 
+17. **Code 128 automatic mode (ADR 0001).** When one Shift would cover only the first byte of a
+    run that needs another subset, use the latch rule in section 2. For cases marked with this verdict,
+    verify the rendered symbol with an independent decoder and compare the payload bytes with the input.
+    The PHP bars remain in the fixture as evidence and are not the port’s expected bars.
+
 These cases have no language-specific verdicts.
 
 ### 9.1 Shared fixture verdicts
@@ -904,6 +931,7 @@ observable output.
 
 | Case | Port verdict | Reason |
 | --- | --- | --- |
+| `c128-auto-svg-two-controls` | Independently decode to `41 42 03 04 04 42` | PHP uses one SHIFT for three controls and decodes to `41 42 03 64 64 42`. The ports latch to A. |
 | `s25-svg-guards-only` | Reject invalid payload | Empty input carries no digits. PHP emits only the 15-module guard pattern. |
 | `s25-plus-svg-empty` | Reject invalid payload | A check digit cannot supply the missing payload. PHP encodes `00`. |
 | `i25-svg-guards-only` | Reject invalid payload | Empty input carries no digits. PHP emits only the 9-module guard pattern. |
@@ -942,7 +970,8 @@ owner's. Until a fixture set is synced, no parity claim is made.
 (`1d` or `2d`), `method`, `input` (`code`, `type`, `w`, `h`, `color`, `showCode`, `bgcolor`,
 `filename`, and for QR codes a `seed` that the port ignores), `expected`, and sometimes `notes`.
 `expected` always records PHP's result. Section 9 and the case notes give the shared port verdict. The four cases in
-`1d_deliberate_differences.json` must fail with `ErrInvalidCode`.
+`1d_deliberate_differences.json` must fail with `ErrInvalidCode`. For the marked Code 128 case,
+an independent decoder must recover the original bytes from the port’s rendered bars.
 For shared behaviour, the values a test compares are:
 
 | Field | Meaning | Rule for Go output |

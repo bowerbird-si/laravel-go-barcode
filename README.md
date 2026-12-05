@@ -42,7 +42,7 @@ Follows [milon/barcode](https://github.com/milon/barcode) v13.6.0 (commit `aff97
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| partial | 73 | 0 | 5 | 68 | 205 | 2026-12-04 |
+| partial | 75 | 0 | 5 | 70 | 205 | 2026-12-05 |
 
 Every ability is listed in [`parity.toml`](parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
