@@ -48,22 +48,32 @@ func TestMatrixFixturePayloads(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			switch m := typ.(type) {
+			fields := strings.Split(entry.Input.Type, ",")
+			switch typ.(type) {
 			case pdfType:
 				res := decodePDF417(t, code, typ)
 				if res.Text != expectedMatrixReaderText(code) {
 					t.Fatalf("payload = %q, want %q", res.Text, code)
 				}
-				if m.level != PDF417Auto && fmt.Sprint(res.Metadata[zxing.MetadataErrorCorrectionLevel]) != fmt.Sprint(int(m.level)) {
-					t.Fatalf("ECC = %v, want %d", res.Metadata[zxing.MetadataErrorCorrectionLevel], m.level)
+				// The automatic fixture messages fit the level-2 recommendation.
+				wantECC := "2"
+				if len(fields) > 2 && fields[2] != "" && fields[2] != "-1" {
+					wantECC = fields[2]
+				}
+				if got := fmt.Sprint(res.Metadata[zxing.MetadataErrorCorrectionLevel]); got != wantECC {
+					t.Fatalf("ECC = %q, want %q", got, wantECC)
 				}
 			case qrType:
 				decoded := decodeGoZXingMatrix(t, code, typ, qrcode.NewQRCodeReader())
 				if decoded.GetText() != expectedMatrixReaderText(code) {
 					t.Fatalf("payload = %q, want %q", decoded.GetText(), code)
 				}
-				if got := fmt.Sprint(decoded.GetResultMetadata()[gozxing.ResultMetadataType_ERROR_CORRECTION_LEVEL]); got != string("LMQH"[m.level]) {
-					t.Fatalf("ECC = %q, want %q", got, "LMQH"[m.level])
+				wantECC := "L"
+				if len(fields) > 1 && fields[1] != "" {
+					wantECC = strings.ToUpper(fields[1])
+				}
+				if got := fmt.Sprint(decoded.GetResultMetadata()[gozxing.ResultMetadataType_ERROR_CORRECTION_LEVEL]); got != wantECC {
+					t.Fatalf("ECC = %q, want %q", got, wantECC)
 				}
 				if segments, ok := decoded.GetResultMetadata()[gozxing.ResultMetadataType_BYTE_SEGMENTS].([][]byte); ok && !bytes.Equal(bytes.Join(segments, nil), []byte(code)) {
 					t.Fatalf("QR byte payload = %x, want %x", segments, code)

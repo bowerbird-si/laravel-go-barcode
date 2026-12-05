@@ -1,7 +1,7 @@
 # laravel-go-barcode
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-barcode/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-barcode/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20205%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![Go 1.27.0](https://img.shields.io/badge/Go-1.27.0-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-barcode/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-barcode/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![Go reference](https://img.shields.io/badge/pkg.go.dev-reference-blue?style=flat&logo=go)](https://pkg.go.dev/github.com/bowerbird-si/laravel-go-barcode) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/go-barcode/) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20205%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![Go 1.27.0](https://img.shields.io/badge/Go-1.27.0-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
 Go port of [`milon/barcode`](https://github.com/milon/barcode): generate 1D and 2D barcodes as SVG, HTML and PNG, and 1D barcodes as JPEG, for Go and Laravel for Go.
@@ -12,7 +12,7 @@ including Macro PDF417. The root package `barcode` has no web framework dependen
 `laravelbarcode` subpackage adds Laravel for Go services, template functions, responses and file
 storage. Output is checked against fixtures recorded by running the PHP package.
 
-**Status:** pre-release. The first release will be v0.1.0.
+**Status:** pre-release. The first release is v0.1.0.
 
 ## Quick start
 
@@ -113,6 +113,8 @@ Most differences follow one rule: the port does not change the caller's data wit
 - **File names.** For ASCII codes the default file name is the same slug PHP produces. For other text the
   port transliterates Latin-1 and Latin Extended-A letters (`é` to `e`, `ß` to `ss`, `Ø` to `o`, `Ł` to
   `l`, `Œ` to `oe`) and drops letters of other scripts: the slug of `Straße 界` is `strasse`. Other scripts can produce different names from PHP. The parity fixtures cover ASCII names only.
+
+Use trusted application assets with `LogoBytes`. Image decoding is bounded by the package's byte and pixel limits.
 
 **Matrix symbols.** QR Code, Data Matrix and PDF417 can have a different module grid from PHP's, because
 each implementation chooses the QR mask, the compaction modes and the symbol size itself (PHP's own QR

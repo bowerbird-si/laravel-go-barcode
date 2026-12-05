@@ -545,7 +545,7 @@ heights were scaled, and the smallest bar of the symbol must keep at least 1 pix
 is the height divided by `Rows()`. When the band is shown with the retail layout, no height is
 subtracted, and the height must keep the digit groups clear of the data bars: at least 31 for SVG, at
 least 11 fourths of the font size rounded up for HTML (33 for the default 12), and at least 39 for
-PNG. JPEG uses the single-label height rule. A height that is too small is `ErrInvalidOption`.
+PNG. Retail JPEG uses a single label with no side margins. Its shortest bar is 7/11 of the requested height before subtracting the 13-pixel band, so it needs at least 22 pixels. A height that is too small is `ErrInvalidOption`.
 Without text the minimum height is 1.
 
 **Linear positions.** In SVG and HTML every element's width is its module width times the bar width,
@@ -736,11 +736,11 @@ change: values that can grow are built by functions with sealed options.
 - `Type2D` is a sealed interface. Its three implementations are unexported. Values are built by
   functions, each of which returns `ErrInvalidOption` for a parameter that section 1.2 rejects, so a
   `Type2D` value that exists is valid:
-  - `QR(opts ...QROption) (Type2D, error)`, with `ErrorCorrection(level QRLevel) QROption` and the
+  - `QR(opts ...QROption) (Type2D, error)`, with `QRErrorCorrection(level QRLevel) QROption` and the
     constants `QRLow` (the default), `QRMedium`, `QRQuartile`, `QRHigh`;
   - `DataMatrix() Type2D`;
   - `PDF417(opts ...PDF417Option) (Type2D, error)`, with `AspectRatio(ratio float64) PDF417Option`,
-    `ErrorCorrection(level PDF417ECLevel) PDF417Option` (constants `PDF417Auto`, the default, and
+    `PDF417ErrorCorrection(level PDF417ECLevel) PDF417Option` (constants `PDF417Auto`, the default, and
     `PDF417EC0` to `PDF417EC8`), and
     `Macro(total, index, fileID int, fields ...MacroField) PDF417Option` with `FileName(string)`,
     `SegmentCount(int)`, `TimeStamp(int64)`, `Sender(string)`, `Addressee(string)`,
@@ -980,10 +980,10 @@ For shared behaviour, the values a test compares are:
 | `width`, `height` | raster size | exact |
 | `transparent` | whether the PNG has a transparent colour | exact |
 | `background_rgba`, `bar_rgba` | colours | exact for PNG; within 24 per channel for JPEG |
-| `bar_bbox` | `[left, top, right, bottom]` of the bar-coloured pixels | exact for PNG; within 1 pixel for JPEG |
+| `bar_bbox` | `[left, top, right, bottom]` of the bar-coloured pixels | exact for PNG and within 1 pixel for JPEG when label glyphs do not affect the whole-image bounds |
 | `scanlines` | rows `top`, `mid` and `low`, each with its `y` and its runs of bar or clear pixels with their widths | every run exact for PNG; for JPEG the colour is sampled at the centre of each run, within 24 per channel |
 | `bar_pixel_count`, `clear_pixel_count` | pixels of the bar colour and of the clear colour | exact for PNG, outside the text band |
-| `hri_band` | `[first row, last row]` of the text band, or absent | inside the band the glyph shapes are not compared: the bounding box of the dark pixels must have the same width to within 3 pixels and the same centre to within 2 pixels |
+| `hri_band` | `[first row, last row]` of the text band, or absent | compare the recorded band against the Go vertical layout. The fixtures do not record per-label PHP glyph bounds. Go tests check the expected label groups, positions and exact bounds using the configured Go bitmap font |
 | `grid` | `cols`, `rows` and `rows_hex`: the PHP symbol's module grid, each row bit-packed from the leftmost column, most significant bit first, zero-padded to a byte | see matrix symbols |
 | `path`, `image`, `uri` | the file a `*Path` or `*Uri` method wrote | see stored files |
 | `error_class`, `error_message` | the exception PHP raised | see errors |

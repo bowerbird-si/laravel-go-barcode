@@ -8,6 +8,10 @@ import (
 	"image/draw"
 	"image/png"
 	"testing"
+
+	"golang.org/x/image/font"
+	"golang.org/x/image/font/basicfont"
+	"golang.org/x/image/math/fixed"
 )
 
 func TestMatrixPNGModuleBounds(t *testing.T) {
@@ -112,13 +116,27 @@ func TestRetailJPEGMinimumLabelHeight(t *testing.T) {
 }
 
 func TestRasterLabelsPaintEveryGroup(t *testing.T) {
-	for typ, code := range map[Type1D]string{C39: "ALPHA-42", EAN8: "96385074", EAN13: "5901234123457", UPCA: "042100005264", UPCE: "123450"} {
-		t.Run(typ.String(), func(t *testing.T) {
-			g, err := New1D(Height(50), ShowCode(true))
+	type group struct {
+		text string
+		x    int
+	}
+	for _, tc := range []struct {
+		kind   Type1D
+		code   string
+		groups []group
+	}{
+		{C39, "ALPHA-42", []group{{"ALPHA-42", 132}}},
+		{EAN8, "96385074", []group{{"9638", 32}, {"5074", 98}}},
+		{EAN13, "5901234123457", []group{{"5", 1}, {"901234", 39}, {"123457", 133}}},
+		{UPCA, "042100005264", []group{{"0", 1}, {"4", 206}, {"42100", 42}, {"00526", 136}}},
+		{UPCE, "123450", []group{{"0", 1}, {"5", 118}, {"123450", 42}}},
+	} {
+		t.Run(tc.kind.String(), func(t *testing.T) {
+			g, err := New1D(Height(50), ShowCode(true), Background(color.NRGBA{R: 255, G: 255, B: 255, A: 255}))
 			if err != nil {
 				t.Fatal(err)
 			}
-			b, err := g.Encode(code, typ)
+			b, err := g.Encode(tc.code, tc.kind)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -126,15 +144,22 @@ func TestRasterLabelsPaintEveryGroup(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			if len(layout.labels) != len(tc.groups) {
+				t.Fatalf("got %d label groups, want %d", len(layout.labels), len(tc.groups))
+			}
+			for i, want := range tc.groups {
+				if layout.labels[i].text != want.text {
+					t.Fatalf("group %d = %q, want %q", i, layout.labels[i].text, want.text)
+				}
+			}
 			raw, err := g.Render(b, PNGFormat)
 			if err != nil {
 				t.Fatal(err)
 			}
-			with, err := png.Decode(bytes.NewReader(raw))
+			actual, err := png.Decode(bytes.NewReader(raw))
 			if err != nil {
 				t.Fatal(err)
 			}
-			labels := layout.labels
 			layout.labels = nil
 			raw, err = layout.raster(g.options, PNGFormat, true)
 			if err != nil {
@@ -144,17 +169,18 @@ func TestRasterLabelsPaintEveryGroup(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, label := range labels {
-				changed := 0
-				for y := with.Bounds().Dy() - 13; y < with.Bounds().Dy(); y++ {
-					for x := int(label.x); x < min(with.Bounds().Dx(), int(label.x+label.w)); x++ {
-						if with.At(x, y) != without.At(x, y) {
-							changed++
-						}
+			reference := image.NewRGBA(actual.Bounds())
+			draw.Draw(reference, reference.Bounds(), without, image.Point{}, draw.Src)
+			d := font.Drawer{Dst: reference, Src: image.NewUniform(color.Black), Face: basicfont.Face7x13}
+			for _, group := range tc.groups {
+				d.Dot = fixed.P(group.x, 48)
+				d.DrawString(group.text)
+			}
+			for y := 0; y < actual.Bounds().Dy(); y++ {
+				for x := 0; x < actual.Bounds().Dx(); x++ {
+					if color.RGBAModel.Convert(actual.At(x, y)) != reference.RGBAAt(x, y) {
+						t.Fatalf("label or bar pixel differs at (%d,%d)", x, y)
 					}
-				}
-				if changed == 0 {
-					t.Fatalf("missing label group %q", label.text)
 				}
 			}
 		})

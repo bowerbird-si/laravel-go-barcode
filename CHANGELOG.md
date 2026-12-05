@@ -6,11 +6,11 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
-### Fixed
-
-- The shared conformance fixtures distinguish PHP's empty 2-of-5 output from the required
-  `ErrInvalidCode` and document the expected port behaviour for other deliberate differences.
+## [0.1.0] - 2026-12-05
 
 ### Added
 
-- The package scaffold.
+- Encode 31 linear barcode types and QR Code, Data Matrix, PDF417, and Macro PDF417.
+- Render linear barcodes as SVG, HTML, PNG, or JPEG, and matrix barcodes as SVG, HTML, or PNG.
+- Integrate with Laravel for Go through typed generators, HTTP responses, safe template helpers, and atomic barcode storage.
+- Verify 205 shared PHP fixtures and document intentional differences. Bounds cover encoded input, render dimensions, and logo decoding.
