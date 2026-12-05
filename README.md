@@ -66,7 +66,7 @@ Follows [milon/barcode](https://github.com/milon/barcode) v13.6.0 (commit `aff97
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| full | 78 | 65 | 13 | 0 | 205 | 2026-12-05 |
+| full | 75 | 62 | 13 | 0 | 205 | 2026-12-05 |
 
 Every ability is listed in [`parity.toml`](parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
