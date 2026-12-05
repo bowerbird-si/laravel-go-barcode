@@ -1,10 +1,12 @@
 module github.com/bowerbird-si/laravel-go-barcode
 
-go 1.27
+go 1.27.0
 
 toolchain go1.27.4
 
 require (
+	github.com/ericlevine/zxinggo v0.1.0
+	github.com/faustbrian/go-barcode v1.0.1
 	github.com/krobertson/go-qr v0.0.0-20250209074705-9e6387c2227b
 	github.com/makiuchi-d/gozxing v0.1.1
 	go.laravel.com v0.2.0

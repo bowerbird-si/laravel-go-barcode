@@ -46,13 +46,15 @@ func TestStoreFormatsAndNames(t *testing.T) {
 		t.Fatal(err)
 	}
 	names := map[string]string{
-		"file-1d-png-path-default-slug":     "sku-1042.png",
-		"file-1d-png-path-custom-sanitized": "label-42.png",
-		"file-1d-jpg-path-custom-jpeg-ext":  "card-9.jpg",
-		"file-1d-png-uri":                   "uri-1d-1.png",
-		"file-1d-jpg-uri":                   "uri-1d-2.jpg",
-		"file-2d-png-path-default-slug":     "httpsexampletestitem7qrcode.png",
-		"file-2d-png-path-custom-filename":  "item-7.png",
+		"file-1d-png-path-default-slug":          "sku-1042.png",
+		"file-1d-png-path-custom-sanitized":      "label-42.png",
+		"file-1d-jpg-path-custom-jpeg-ext":       "card-9.jpg",
+		"file-1d-png-uri":                        "uri-1d-1.png",
+		"file-1d-jpg-uri":                        "uri-1d-2.jpg",
+		"file-2d-png-path-default-slug":          "httpsexampletestitem7qrcode.png",
+		"file-2d-png-path-custom-filename":       "item-7.png",
+		"file-2d-png-uri":                        "dm-uri-1datamatrix.png",
+		"file-2d-png-path-same-symbol-in-memory": "dm-sample-12345datamatrix.png",
 	}
 	for _, fixture := range fixtures {
 		name, ok := names[fixture.ID]

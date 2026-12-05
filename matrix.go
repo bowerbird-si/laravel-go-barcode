@@ -29,15 +29,25 @@ type Generator2D struct{ options renderOptions }
 
 // Encode encodes a matrix symbol, as used by PHP's DNS2D render methods.
 func (Generator2D) Encode(code string, typ Type2D) (Matrix, error) {
+	switch typ.(type) {
+	case qrType, dataMatrixType, pdfType:
+	default:
+		return Matrix{}, ErrUnsupportedType
+	}
+	name := typ.String()
+	if len(code) > MaxInputBytes {
+		return Matrix{}, &CodeError{Type: name, Offset: -1, Reason: "input exceeds the matrix byte limit", cause: ErrDataTooLong}
+	}
+	if code == "" {
+		return Matrix{}, &CodeError{Type: name, Offset: -1, Reason: "empty input", cause: ErrInvalidCode}
+	}
 	switch t := typ.(type) {
 	case qrType:
-		if len(code) > MaxInputBytes {
-			return Matrix{}, &CodeError{Type: "QRCODE", Offset: -1, Reason: "input exceeds the matrix byte limit", cause: ErrDataTooLong}
-		}
-		if code == "" {
-			return Matrix{}, &CodeError{Type: "QRCODE", Offset: -1, Reason: "empty input", cause: ErrInvalidCode}
-		}
 		return encodeQR(code, t)
+	case dataMatrixType:
+		return encodeDataMatrix(code, t)
+	case pdfType:
+		return encodePDF417(code, t)
 	default:
 		return Matrix{}, ErrUnsupportedType
 	}

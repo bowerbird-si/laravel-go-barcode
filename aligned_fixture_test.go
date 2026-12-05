@@ -9,6 +9,8 @@ import (
 	"os"
 	"testing"
 
+	"github.com/ericlevine/zxinggo"
+	pdfdecoder "github.com/ericlevine/zxinggo/pdf417/decoder"
 	"github.com/makiuchi-d/gozxing"
 	"github.com/makiuchi-d/gozxing/qrcode"
 )
@@ -42,11 +44,9 @@ func TestAlignedBarcodeVerdicts(t *testing.T) {
 		switch filename {
 		case "files_and_errors":
 			checks = map[string]func(*testing.T, verdictInput){
-				"file-2d-png-uri":                        pendingFixture("storage unavailable; want https://example.test/barcodes/dm-uri-1datamatrix.png and exact module bounds"),
-				"file-2d-png-path-same-symbol-in-memory": pendingFixture("storage unavailable; want dm-sample-12345datamatrix.png and exact module bounds"),
-				"err-wrong-check-digit-nonzero":          checkFixtureDigit(1),
-				"err-wrong-check-digit-zero":             checkFixtureDigit(0),
-				"err-qr-literal-backslash-zero":          checkFixtureQRBytes,
+				"err-wrong-check-digit-nonzero": checkFixtureDigit(1),
+				"err-wrong-check-digit-zero":    checkFixtureDigit(0),
+				"err-qr-literal-backslash-zero": checkFixtureQRBytes,
 			}
 		case "1d_core":
 			checks = map[string]func(*testing.T, verdictInput){
@@ -70,10 +70,6 @@ func TestAlignedBarcodeVerdicts(t *testing.T) {
 			})
 		}
 	}
-}
-
-func pendingFixture(expectation string) func(*testing.T, verdictInput) {
-	return func(t *testing.T, _ verdictInput) { t.Skip(expectation) }
 }
 
 func checkFixtureDigit(supplied int) func(*testing.T, verdictInput) {
@@ -127,7 +123,17 @@ func checkFixtureMacro(index int, fields [7]string) func(*testing.T, verdictInpu
 		if !ok || p.macro != (macroPDF{total: 2, index: index, fileID: 1, fields: fields}) {
 			t.Fatalf("unexpected PDF417 parameters %+v", typ)
 		}
-		t.Skip("PDF417 encoder unavailable; parsed parameters checked, encoded ID and final marker pending")
+		decoded := decodePDF417(t, in.Code, typ)
+		if decoded.Text != in.Code {
+			t.Fatalf("decoded payload %q, want %q", decoded.Text, in.Code)
+		}
+		macro, ok := decoded.Metadata[zxinggo.MetadataPDF417ExtraMetadata].(*pdfdecoder.PDF417ResultMetadata)
+		if !ok || macro.FileID != "001" || macro.SegmentIndex != index || macro.LastSegment != (index == 1) {
+			t.Fatalf("unexpected decoded macro: %+v", macro)
+		}
+		if index == 0 && (macro.FileName != "doc.txt" || macro.SegmentCount != 2 || macro.Timestamp != 1700000000 || macro.Sender != "Alice" || macro.Addressee != "Bob" || macro.FileSize != 512 || macro.Checksum != 99) {
+			t.Fatalf("unexpected decoded optional fields: %+v", macro)
+		}
 	}
 }
 

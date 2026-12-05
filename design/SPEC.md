@@ -1048,9 +1048,10 @@ input bytes:
   decoded text is checked for every input under the signalled ECI. When byte mode is used, the raw
   byte segments must also equal the input. Invalid UTF-8 and input containing control bytes always
   use byte mode and get both checks.
-- Data Matrix symbols are read with gozxing's `datamatrix.NewDataMatrixReader()`; for input that is
-  not ASCII with the hint `CHARACTER_SET` set to ISO-8859-1, after which the returned text is encoded
-  back to ISO-8859-1 bytes.
+- Data Matrix symbols are read with gozxing v0.1.1's `datamatrix.NewDataMatrixReader()`. ASCII is
+  compared through the reader's text. The reader detects codeword 241 but does not consume its ECI
+  assignment. For non-ASCII symbols, compare the corrected codewords for ECI assignment 26 or 3
+  and compare the byte-segment metadata with the original input bytes.
 - PDF417 symbols are read with zxinggo's `pdf417.NewPDF417Reader()`, whose text is compared with the
   input.
 
