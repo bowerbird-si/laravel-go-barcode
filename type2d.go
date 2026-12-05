@@ -255,7 +255,7 @@ func validMacroField(slot int, text string, total int) bool {
 	default:
 		maxLength := [7]int{0, 5, 10, 0, 0, 18, 18}[slot]
 		n, ok := unsignedField(text, maxLength)
-		return ok && (slot != 1 || n == int64(total))
+		return ok && (slot != 1 || n == int64(total)) && (slot != 6 || n == int64(int(n)))
 	}
 }
 

@@ -2,6 +2,7 @@ package barcode
 
 import (
 	"errors"
+	"strconv"
 	"testing"
 )
 
@@ -41,4 +42,21 @@ func FuzzParseType2D(f *testing.F) {
 			t.Fatalf("invalid canonical spec %q: %v", canonical, err)
 		}
 	})
+}
+
+func TestMacroChecksumFitsNativeInt(t *testing.T) {
+	const spec = "PDF417,,,1,0,1,,,,,,,999999999999999999"
+	typ, err := ParseType2D(spec)
+	if strconv.IntSize == 32 {
+		if !errors.Is(err, ErrInvalidOption) {
+			t.Fatalf("32-bit checksum overflow: %v", err)
+		}
+		return
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := buildPDFMacro(typ.(pdfType).macro).Checksum; got == nil || int64(*got) != 999999999999999999 {
+		t.Fatalf("checksum narrowed: %v", got)
+	}
 }

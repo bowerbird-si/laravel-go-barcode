@@ -7,6 +7,7 @@ import (
 	"image/draw"
 	_ "image/gif"
 	"math"
+	"reflect"
 )
 
 // MaxLogoBytes is the largest accepted encoded logo.
@@ -57,6 +58,13 @@ func validLogoSize(w, h int) bool {
 func copyLogo(src image.Image, fraction float64) (barcodeLogo, error) {
 	if src == nil || !validSize(fraction, 1) {
 		return barcodeLogo{}, ErrInvalidOption
+	}
+	value := reflect.ValueOf(src)
+	switch value.Kind() {
+	case reflect.Pointer, reflect.Map, reflect.Slice, reflect.Func, reflect.Chan, reflect.Interface:
+		if value.IsNil() {
+			return barcodeLogo{}, ErrInvalidOption
+		}
 	}
 	bounds := src.Bounds()
 	if !validLogoSize(bounds.Dx(), bounds.Dy()) {

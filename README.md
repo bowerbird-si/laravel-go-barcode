@@ -101,7 +101,7 @@ Most differences follow one rule: the port does not change the caller's data wit
   PHP writes both unescaped.
 - **Text that does not fit** is `ErrInvalidOption`. With the default height of 30, an `EAN8`, `EAN13`,
   `UPCA` or `UPCE` SVG with its digits needs `Height(31)` or more. PHP draws the digits over the bars, or
-  negative bar heights for other types. For IMB, RMS4CC and KIX SVG, use `ShowCode(false)` or `Height(39)` or higher.
+  negative bar heights for other types. For IMB, RMS4CC and KIX, a visible label needs at least 39 pixels in SVG, 42 in PNG or JPEG, and 75 in HTML at the default font size.
 - **Limits.** Input length, canvas size, module and font size, logo size and type strings have fixed
   limits (`MaxSide`, `MaxPixels`, `MaxModule`, `MaxLinearInputBytes`, `MaxInputBytes`, `MaxLogoBytes`
   and others); exceeding one is an error before anything is allocated. PHP has no limits.
@@ -117,7 +117,7 @@ Most differences follow one rule: the port does not change the caller's data wit
 **Matrix symbols.** QR Code, Data Matrix and PDF417 can have a different module grid from PHP's, because
 each implementation chooses the QR mask, the compaction modes and the symbol size itself (PHP's own QR
 output changes from run to run). Given the same grid, SVG and HTML are byte-identical to PHP's; tests
-render the grids recorded from PHP and compare the bytes. In the tests, independent decoders check that each Go symbol
+render the grids recorded from PHP and compare the bytes. The tests use separate decoder paths to check that each Go symbol
 reads back as the input, with the requested error correction and Macro PDF417 fields.
 
 `design/SPEC.md`, section 9, specifies every difference in full, including the stricter input checks
@@ -157,7 +157,7 @@ takes the default render options and, for stored files, an existing directory an
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-30 tests · 205 PHP fixtures · 11 fuzz targets (counted by `kit readme`)
+36 tests · 205 PHP fixtures · 11 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing

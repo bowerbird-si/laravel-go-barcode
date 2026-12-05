@@ -31,6 +31,9 @@ type linearOracle struct {
 		Width, Height int
 		Background    [4]uint8 `json:"background_rgba"`
 		Bar           [4]uint8 `json:"bar_rgba"`
+		BarBounds     []int    `json:"bar_bbox"`
+		HRIBand       []int    `json:"hri_band"`
+		BarPixels     int      `json:"bar_pixel_count"`
 		Scanlines     map[string]struct {
 			Y    int
 			Runs [][2]int
@@ -196,6 +199,39 @@ func checkLinearRaster(t *testing.T, c linearOracle, data []byte, format Format)
 	if im.Bounds().Dx() != c.Expected.Width || im.Bounds().Dy() != c.Expected.Height {
 		t.Fatalf("dimensions %v, want %d × %d", im.Bounds(), c.Expected.Width, c.Expected.Height)
 	}
+	if len(c.Expected.HRIBand) == 2 && c.ID == "c39-png-with-hri" {
+		first, last := c.Expected.HRIBand[0], c.Expected.HRIBand[1]
+		left, right := im.Bounds().Dx(), -1
+		for y := first + 1; y <= last; y++ {
+			for x := 0; x < im.Bounds().Dx(); x++ {
+				px := color.NRGBAModel.Convert(im.At(x, y)).(color.NRGBA)
+				if [4]uint8{px.R, px.G, px.B, px.A} == c.Expected.Bar {
+					left = min(left, x)
+					right = max(right, x)
+				}
+			}
+		}
+		if right-left < 6*(len(c.Input.Code)-1) || left+right < im.Bounds().Dx()-5 || left+right > im.Bounds().Dx()+5 {
+			t.Fatalf("expected a centered label in rows %d–%d; dark label spans %d–%d", first, last, left, right)
+		}
+	}
+	if format == PNGFormat && len(c.Expected.HRIBand) == 0 && len(c.Expected.BarBounds) == 4 {
+		bounds := [4]int{im.Bounds().Dx(), im.Bounds().Dy(), -1, -1}
+		count := 0
+		for y := 0; y < im.Bounds().Dy(); y++ {
+			for x := 0; x < im.Bounds().Dx(); x++ {
+				px := color.NRGBAModel.Convert(im.At(x, y)).(color.NRGBA)
+				if [4]uint8{px.R, px.G, px.B, px.A} == c.Expected.Bar {
+					bounds = [4]int{min(bounds[0], x), min(bounds[1], y), max(bounds[2], x), max(bounds[3], y)}
+					count++
+				}
+			}
+		}
+		if bounds != [4]int(c.Expected.BarBounds) || count != c.Expected.BarPixels {
+			t.Fatalf("bar bounds/count = %v/%d, want %v/%d", bounds, count, c.Expected.BarBounds, c.Expected.BarPixels)
+		}
+	}
+
 	for _, line := range c.Expected.Scanlines {
 		x := 0
 		for _, run := range line.Runs {

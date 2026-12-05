@@ -111,6 +111,27 @@ func TestStoreFormatsAndNames(t *testing.T) {
 					t.Fatal(e)
 				}
 				rendered, err = g.PNG(in.Code, typ)
+				if err != nil {
+					t.Fatal(err)
+				}
+				matrix, e := g.Encode(in.Code, typ)
+				if e != nil {
+					t.Fatal(e)
+				}
+				stored, e := os.Open(got.Path)
+				if e != nil {
+					t.Fatal(e)
+				}
+				img, _, e := image.Decode(stored)
+				stored.Close()
+				if e != nil {
+					t.Fatal(e)
+				}
+				clear := color.NRGBA{R: 255, G: 255, B: 255}
+				if rgb := in.Background; len(rgb) == 3 {
+					clear = color.NRGBA{R: rgb[0], G: rgb[1], B: rgb[2], A: 255}
+				}
+				assertStoredModules(t, img, matrix, int(in.W), int(in.H), in.Padding, clear)
 			}
 			if err != nil {
 				t.Fatal(err)
@@ -175,5 +196,24 @@ func assertStored(t *testing.T, got Stored, name, dir string, want []byte) {
 	}
 	if !bytes.Equal(data, want) {
 		t.Fatal("stored image differs from the in-memory rendering")
+	}
+}
+
+func assertStoredModules(t *testing.T, img image.Image, m barcode.Matrix, width, height, padding int, clear color.NRGBA) {
+	t.Helper()
+	wantBounds := image.Rect(0, 0, m.Width()*width+2*padding, m.Height()*height+2*padding)
+	if img.Bounds() != wantBounds {
+		t.Fatalf("stored image bounds %v, want %v", img.Bounds(), wantBounds)
+	}
+	for y := 0; y < wantBounds.Dy(); y++ {
+		for x := 0; x < wantBounds.Dx(); x++ {
+			want := clear
+			if x >= padding && y >= padding && m.At((x-padding)/width, (y-padding)/height) {
+				want = color.NRGBA{A: 255}
+			}
+			if got := color.NRGBAModel.Convert(img.At(x, y)); got != want {
+				t.Fatalf("pixel (%d,%d) = %v, want %v", x, y, got, want)
+			}
+		}
 	}
 }

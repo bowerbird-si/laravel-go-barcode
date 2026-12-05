@@ -92,7 +92,7 @@ upstream = "DNS1D type C128 (Code 128, automatic code sets A/B/C)"
 status = "diverged"
 core = true
 reason = "A Code A latch preserves every byte in a multi-character control run."
-tests = ["linear_conformance_test.go::TestLinearConformance/c128-auto-html-stop-zero-width", "linear_conformance_test.go::TestLinearConformance/c128-auto-png-white-bg", "linear_conformance_test.go::TestLinearConformance/c128-auto-svg-control-shift"]
+tests = ["code128_test.go::TestCode128SVGFixtures/c128-auto-svg-two-controls", "linear_conformance_test.go::TestLinearConformance/c128-auto-html-stop-zero-width", "linear_conformance_test.go::TestLinearConformance/c128-auto-png-white-bg", "linear_conformance_test.go::TestLinearConformance/c128-auto-svg-control-shift"]
 
 [[ability]]
 id = "1d.c128a"
@@ -338,7 +338,7 @@ upstream = "1D human-readable code under the bars (showCode, non-EAN/UPC)"
 status = "diverged"
 core = false
 reason = "Go rejects labels that cannot fit the requested height."
-tests = ["linear_conformance_test.go::TestLinearConformance/c39-html-bool-hri", "linear_conformance_test.go::TestLinearConformance/c39-html-fontsize-16-padding", "linear_conformance_test.go::TestLinearConformance/c39-png-with-hri"]
+tests = ["render_limits_test.go::TestFourStateSVGLabelHeight", "linear_conformance_test.go::TestLinearConformance/c39-html-bool-hri", "linear_conformance_test.go::TestLinearConformance/c39-html-fontsize-16-padding", "linear_conformance_test.go::TestLinearConformance/c39-png-with-hri"]
 
 [[ability]]
 id = "1d.hri.ean_upc"
@@ -437,7 +437,7 @@ upstream = "Custom filename: directory stripped, image extension removed, slug o
 status = "diverged"
 core = false
 reason = "Go follows ASCII slug rules and transliterates Latin-1 and Latin Extended-A letters."
-tests = ["laravelbarcode/store_test.go::TestStoreFormatsAndNames/file-1d-png-path-custom-sanitized", "laravelbarcode/store_test.go::TestStoreFormatsAndNames/file-2d-png-path-custom-filename"]
+tests = ["laravelbarcode/names_test.go::TestStorageSlug", "laravelbarcode/store_test.go::TestStoreFormatsAndNames/file-1d-png-path-custom-sanitized", "laravelbarcode/store_test.go::TestStoreFormatsAndNames/file-2d-png-path-custom-filename"]
 
 [[ability]]
 id = "common.error.invalid_barcode"

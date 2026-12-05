@@ -207,6 +207,7 @@ func code128Value(c byte, s code128Subset) (int, bool) {
 
 func automaticCode128(words []int, code string) ([]int, error) {
 	active := subsetB
+	latched := false
 	i := 0
 	switch {
 	case digitRun(code, 0) >= 4:
@@ -229,25 +230,34 @@ func automaticCode128(words []int, code string) ([]int, error) {
 			if active != subsetC {
 				words = append(words, subsetC.latch())
 				active = subsetC
+				latched = false
 			}
 			end := i + count - count%2
 			words = appendCode128Pairs(words, code[i:end])
 			i = end
 			continue
 		}
-		target := subsetB
-		if code[i] < 32 {
-			target = subsetA
+		subsetFor := func(c byte) code128Subset {
+			if c < 32 {
+				return subsetA
+			}
+			if latched && active == subsetA && (c <= 0x5f || c >= 0xf1 && c <= 0xf4) {
+				return subsetA
+			}
+			return subsetB
 		}
+		target := subsetFor(code[i])
 		end := i + 1
-		for end < len(code) && (code[end] < 32) == (target == subsetA) && digitRun(code, end) < 4 {
+		for end < len(code) && subsetFor(code[end]) == target && digitRun(code, end) < 4 {
 			end++
 		}
+
 		if target != active {
 			if active != subsetC && end == i+1 {
 				words = append(words, 98)
 			} else {
 				words = append(words, target.latch())
+				latched = latched || (active == subsetB && target == subsetA)
 				active = target
 			}
 		}

@@ -60,7 +60,7 @@ module size 3 for SVG and PNG and 10 for HTML, black on a transparent PNG.
   compressed bytes and the font of the printed text are the port's own.
 - **QR Code, Data Matrix and PDF417** may choose a different module grid from PHP (the QR mask, the
   compaction modes, the symbol size). Given the same grid, SVG and HTML match PHP's byte for byte. In the
-  tests, independent decoders read the Go symbols back and must return the input.
+  tests, separate decoder paths read the Go symbols back and must return the input.
 - **Stored files** get the same name and URI as PHP's for ASCII codes. A stored matrix PNG draws each
   module exactly; PHP's file variant draws one extra pixel on each module's far edges.
 

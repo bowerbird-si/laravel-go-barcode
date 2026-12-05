@@ -67,7 +67,7 @@ func (g Generator1D) vectorLayout(b Bars, f Format) (vectorLayout, error) {
 			}
 			minHeight := o.height / float64(b.Rows())
 			if f == JPEGFormat && b.retailDigits != "" {
-				minHeight = o.height
+				minHeight = 7 * o.height / 11
 			}
 			if minHeight-band < 1 {
 				return vectorLayout{}, ErrInvalidOption

@@ -101,7 +101,7 @@ unknown name is `ErrUnsupportedType`.
   size, checksum; an empty field is absent. Text fields (file name, sender, addressee) are 1 to 255
   bytes of printable ASCII. Numeric fields are decimal digits: segment count at most 5 digits and
   equal to total, time stamp at most 10 digits, file size and checksum at most 18 digits. The segment
-  count must equal the total when it is given.
+  count must equal the total when it is given. A checksum must also fit Go's native `int`.
 - Optional fields without a complete macro are an error.
 - PHP's convention for a comma inside a field is the byte `0xFF`. The parser replaces every `0xFF` in
   the file ID and in all seven optional fields with a comma before it applies the rules above. A

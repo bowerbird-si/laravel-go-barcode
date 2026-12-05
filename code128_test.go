@@ -7,6 +7,7 @@ import (
 	"image/color"
 	"image/png"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -52,6 +53,11 @@ func TestCode128SVGFixtures(t *testing.T) {
 			}
 			if c.ID == "c128-auto-svg-two-controls" {
 				assertCode128Readback(t, code, typ)
+				words, err := automaticCode128(nil, code)
+				want := []int{104, 33, 34, 101, 67, 68, 68, 34}
+				if err != nil || !slices.Equal(words, want) {
+					t.Fatalf("codewords = %v, %v; want %v", words, err, want)
+				}
 				return
 			}
 			g, err := New1D(BarWidth(c.Input.W), Height(c.Input.H), InlineSVG(c.Input.Inline), ShowCode(false))

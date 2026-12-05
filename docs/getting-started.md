@@ -192,7 +192,9 @@ withLogo, err := gen.With(barcode.LogoBytes(logo, 0.2))
 png, err := withLogo.PNG("https://example.test", qr)
 ```
 
-Use a high QR error correction level with a logo, so the symbol still reads.
+Use a high QR error correction level with a logo and scan-test the final image. A larger overlay can make a symbol unreadable even at the highest level.
+
+For IMB, RMS4CC and KIX, a visible label needs at least 39 pixels in SVG, 42 in PNG or JPEG, and 75 in HTML at the default font size. Use `ShowCode(false)` for a shorter barcode.
 
 ## Encoded symbols
 
