@@ -577,3 +577,27 @@ status = "diverged"
 core = false
 reason = "Both bytes are ordinary payload and must round-trip."
 tests = ["aligned_fixture_test.go::TestAlignedBarcodeVerdicts/err-qr-literal-backslash-zero"]
+
+[[ability]]
+id = "1d.c128.control_run"
+upstream = "PHP applies a single-character SHIFT to a multi-character control run"
+status = "diverged"
+core = false
+reason = "A Code A latch preserves every byte in the caller's control run."
+tests = ["code128_test.go::TestCode128SVGFixtures/c128-auto-svg-two-controls"]
+
+[[ability]]
+id = "common.filename.slug_transliteration"
+upstream = "PHP uses Laravel transliteration for default storage names"
+status = "diverged"
+core = false
+reason = "Go follows the ASCII slug rules and transliterates Latin-1 and Latin Extended-A letters."
+tests = ["laravelbarcode/names_test.go::TestStorageSlug"]
+
+[[ability]]
+id = "1d.hri.fit"
+upstream = "PHP renders text even if it overlaps bars or results in negative bar height"
+status = "diverged"
+core = false
+reason = "Go rejects a label that cannot fit the requested height."
+tests = ["render_limits_test.go::TestFourStateSVGLabelHeight"]

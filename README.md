@@ -6,10 +6,13 @@
 
 Go port of [`milon/barcode`](https://github.com/milon/barcode): generate 1D and 2D barcodes as SVG, HTML and PNG, and 1D barcodes as JPEG, for Go and Laravel for Go.
 
-It aims to produce the same output as the PHP package on Laravel for Go, and is tested against fixtures
-that PHP itself generates.
+It covers all 31 linear symbologies of the PHP package (Code 39, Code 93, Code 128, GS1-128, EAN and
+UPC, 2 of 5, MSI, postal codes, Codabar, Code 11 and Pharmacode) and QR Code, Data Matrix and PDF417,
+including Macro PDF417. The root package `barcode` has no web framework dependency; the
+`laravelbarcode` subpackage adds Laravel for Go services, template functions, responses and file
+storage. Output is checked against fixtures recorded by running the PHP package.
 
-**Status:** in development, not released yet.
+**Status:** pre-release. The first release will be v0.1.0.
 
 ## Quick start
 
@@ -22,18 +25,39 @@ package barcode_test
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/bowerbird-si/laravel-go-barcode"
 )
 
-// The quick start: the README shows this example, and CI runs it.
 func Example() {
-	fmt.Println(barcode.Version != "")
-	// Output: true
+	generator, err := barcode.New1D(barcode.InlineSVG(true), barcode.Padding(10))
+	if err != nil {
+		panic(err)
+	}
+	svg, err := generator.SVG("SKU-1042", barcode.C128)
+	if err != nil {
+		panic(err)
+	}
+	qr, err := barcode.QR(barcode.QRErrorCorrection(barcode.QRHigh))
+	if err != nil {
+		panic(err)
+	}
+	uri, err := (barcode.Generator2D{}).DataURI("https://example.test/item/7", qr, barcode.PNGFormat)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(strings.HasPrefix(string(svg), "<svg "))
+	fmt.Println(strings.HasPrefix(uri, "data:image/png;base64,"))
+	// Output:
+	// true
+	// true
 }
 ```
 
-The same code is in [`example_test.go`](example_test.go); CI compiles it, and runs it when it has an `// Output:` line.
+CI runs this example from [example_test.go](example_test.go).
+
+The [guide](docs/getting-started.md) covers every format, the options, Laravel for Go and file storage.
 
 ## PHP parity
 
@@ -42,27 +66,62 @@ Follows [milon/barcode](https://github.com/milon/barcode) v13.6.0 (commit `aff97
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| full | 75 | 65 | 10 | 0 | 205 | 2026-12-05 |
+| full | 78 | 65 | 13 | 0 | 205 | 2026-12-05 |
 
 Every ability is listed in [`parity.toml`](parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
 
 ## Differences from PHP
 
-This package differs from the PHP package where the PHP package changes the caller's data without saying so (`design/decisions/0001-keep-data-the-caller-can-read.md`):
+Most differences follow one rule: the port does not change the caller's data without saying so
+([decision 0001](design/decisions/0001-keep-data-the-caller-can-read.md)).
 
-- Codabar keeps the start and stop characters the caller supplies and adds `A` only where they are missing; the PHP package always adds `A` at both ends.
-- Code 39 Full ASCII (`C39E`, `C39E+`) and Code 93 (`C93`) keep lowercase letters; the PHP package uppercases the input first.
-- Code 39 Full ASCII and Code 93 encode the vertical tab (`0x0B`); the PHP package cannot encode it.
-- Standard and Interleaved 2 of 5 (`S25`, `S25+`, `I25`, `I25+`) require at least one input digit. PHP derives a symbol from empty input.
+**Encoding**
 
-For QR Code, Data Matrix and PDF417, the parity target is byte-identical SVG and HTML when
-rendering the same module grid with equivalent options. Independent decoders verify that the
-Go encoders preserve the input bytes and honour the requested parameters. Go and PHP can
-produce different module grids because they choose QR masks, compaction modes and symbol
-sizes independently.
+- **Codabar** keeps the start and stop letters (`A` to `D`) the caller supplies and adds `A` only at an
+  end without one; a letter `A` to `D` inside the data is an error. PHP always adds `A` at both ends, so
+  `A1234B` becomes `AA1234BA`.
+- **Code 39 Full ASCII** (`C39E`, `C39E+`) **and Code 93** (`C93`) keep lowercase letters. PHP uppercases
+  the input first, so `a` and `A` produce the same bars.
+- **Vertical tab.** The same three types encode byte `0x0B` as the standards define it. PHP rejects it.
+- **Code 128 control runs.** In automatic `C128`, a run of two or more bytes that needs the other subset
+  gets a Code A or Code B latch; a Shift is used for one byte only. PHP can put one Shift before a run of
+  control bytes, so a scanner reads back different bytes: for `41 42 03 04 04 42` PHP's symbol decodes
+  as `41 42 03 64 64 42`, the port's as the input. For this case the test decodes the port's symbol
+  instead of comparing bars with PHP's.
+- **Empty 2 of 5.** `S25`, `S25+`, `I25` and `I25+` need at least one digit (`ErrInvalidCode`). PHP draws
+  a symbol from empty input.
+- **QR backslash and zero.** The two-byte payload `\0` (`0x5C 0x30`) is encoded and decodes back.
+  PHP rejects it.
 
-Every other deliberate difference is specified in `design/SPEC.md`, section 9, and is listed here as it is implemented.
+**Options and output**
+
+- **Negative padding** is `ErrInvalidOption`. PHP clamps it to 0.
+- **Escaping.** Label text is escaped and CSS colours are validated before they go into SVG or HTML.
+  PHP writes both unescaped.
+- **Text that does not fit** is `ErrInvalidOption`. With the default height of 30, an `EAN8`, `EAN13`,
+  `UPCA` or `UPCE` SVG with its digits needs `Height(31)` or more. PHP draws the digits over the bars, or
+  negative bar heights for other types. For IMB, RMS4CC and KIX SVG, use `ShowCode(false)` or `Height(39)` or higher.
+- **Limits.** Input length, canvas size, module and font size, logo size and type strings have fixed
+  limits (`MaxSide`, `MaxPixels`, `MaxModule`, `MaxLinearInputBytes`, `MaxInputBytes`, `MaxLogoBytes`
+  and others); exceeding one is an error before anything is allocated. PHP has no limits.
+
+**Laravel for Go and stored files**
+
+- **Configuration** is programmatic: `laravelbarcode.New` with `StoreDir` and `StoreURL`. PHP publishes
+  a config file with `barcode.store_path`.
+- **File names.** For ASCII codes the default file name is the same slug PHP produces. For other text the
+  port transliterates Latin-1 and Latin Extended-A letters (`é` to `e`, `ß` to `ss`, `Ø` to `o`, `Ł` to
+  `l`, `Œ` to `oe`) and drops letters of other scripts: the slug of `Straße 界` is `strasse`. Other scripts can produce different names from PHP. The parity fixtures cover ASCII names only.
+
+**Matrix symbols.** QR Code, Data Matrix and PDF417 can have a different module grid from PHP's, because
+each implementation chooses the QR mask, the compaction modes and the symbol size itself (PHP's own QR
+output changes from run to run). Given the same grid, SVG and HTML are byte-identical to PHP's; tests
+render the grids recorded from PHP and compare the bytes. In the tests, independent decoders check that each Go symbol
+reads back as the input, with the requested error correction and Macro PDF417 fields.
+
+`design/SPEC.md`, section 9, specifies every difference in full, including the stricter input checks
+for retail, postal, Pharmacode and GS1-128 codes, the validated matrix parameters and Macro PDF417.
 
 ## Provenance
 
@@ -80,7 +139,14 @@ header and a notice in `NOTICE`). Section 0.1 of the specification has the detai
 
 ## Installation and configuration
 
-See the [guide](docs/index.md).
+```sh
+go get github.com/bowerbird-si/laravel-go-barcode
+```
+
+The root package needs no configuration: build a generator with `barcode.New1D` or `barcode.New2D`
+and its options. For Laravel for Go, add `laravelbarcode.New(...)` to the application's packages; it
+takes the default render options and, for stored files, an existing directory and its public URL. The
+[guide](docs/index.md) has both.
 
 ## Compatibility
 
@@ -91,7 +157,7 @@ See the [guide](docs/index.md).
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-27 tests · 205 PHP fixtures · 6 fuzz targets (counted by `kit readme`)
+30 tests · 205 PHP fixtures · 11 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing

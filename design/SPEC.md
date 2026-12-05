@@ -1109,3 +1109,7 @@ the result.
 - **2026-12-04, implementer (session 2, Go, GIN-3170, started).** Working from this specification,
   its decision record and the synced fixture outputs. This session has never read the PHP source,
   its tests or its bundled libraries.
+
+- **Go implementation.** Implemented from this specification, recorded fixture outputs and the
+  public barcode standards. No PHP source, tests or bundled libraries were consulted. Third-party
+  implementations used for tables or matrix encoding are recorded in NOTICE.
