@@ -1,7 +1,6 @@
 package barcode
 
 import (
-	"fmt"
 	"strings"
 )
 
@@ -135,5 +134,5 @@ func ParseType1D(name string) (Type1D, error) {
 			}
 		}
 	}
-	return 0, fmt.Errorf("%w: %q", ErrUnsupportedType, name)
+	return 0, ErrUnsupportedType
 }

@@ -168,6 +168,9 @@ func saveBarcode(path string, data []byte, err error) error {
 	if err := tmp.Chmod(0644); err != nil {
 		return err
 	}
+	if err := tmp.Sync(); err != nil {
+		return err
+	}
 	if err := tmp.Close(); err != nil {
 		return err
 	}

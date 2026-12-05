@@ -60,3 +60,80 @@ func TestRenderingLimits(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestFourStateSVGLabelHeight(t *testing.T) {
+	for typ, code := range map[Type1D]string{IMB: "01234567094987654321", RMS4CC: "AB12", KIX: "1234AB"} {
+		t.Run(typ.String(), func(t *testing.T) {
+			if _, err := (Generator1D{}).SVG(code, typ); !errors.Is(err, ErrInvalidOption) {
+				t.Fatalf("default SVG: %v", err)
+			}
+			for _, opt := range []Option1D{ShowCode(false), Height(42)} {
+				g, err := New1D(opt)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := g.SVG(code, typ); err != nil {
+					t.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+func FuzzLinearRender(f *testing.F) {
+	f.Add("AB12", int(RMS4CC), uint8(SVGFormat), 42.0, 2.0, true)
+	f.Add("HELLO", int(C39), uint8(PNGFormat), 30.0, 2.0, false)
+	f.Add("9638507", int(EAN8), uint8(HTMLFormat), 45.0, 1.25, true)
+	f.Fuzz(func(t *testing.T, code string, typeID int, format uint8, h, w float64, show bool) {
+		if len(code) > 128 {
+			return
+		}
+		// Keep the fuzz case cheap even when the mutated options are valid.
+		if w > 16 || h > 96 {
+			return
+		}
+		g, err := New1D(Height(h), BarWidth(w), ShowCode(show))
+		if errors.Is(err, ErrInvalidOption) {
+			return
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = g.Generate(code, Type1D(typeID), Format(format))
+		if err != nil && !errors.Is(err, ErrInvalidOption) && !errors.Is(err, ErrUnsupportedType) && !errors.Is(err, ErrInvalidCode) && !errors.Is(err, ErrUnsupportedFormat) && !errors.Is(err, ErrTooLarge) {
+			t.Fatal(err)
+		}
+	})
+}
+
+func FuzzParseType1D(f *testing.F) {
+	for _, s := range []string{"", "c39", "GS1-128", "PHARMA2T", "C39 ", "\xff"} {
+		f.Add(s)
+	}
+	f.Fuzz(func(t *testing.T, s string) {
+		typ, err := ParseType1D(s)
+		if err != nil {
+			if !errors.Is(err, ErrUnsupportedType) {
+				t.Fatal(err)
+			}
+			return
+		}
+		again, err := ParseType1D(typ.String())
+		if err != nil || again != typ {
+			t.Fatalf("noncanonical type %v", typ)
+		}
+	})
+}
+
+func FuzzLogoBytes(f *testing.F) {
+	f.Add([]byte("not an image"))
+	f.Add([]byte("GIF89a\x01\x00\x01\x00"))
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if len(data) > 65536 {
+			return
+		}
+		if _, err := New2D(LogoBytes(data, .2)); err != nil && !errors.Is(err, ErrInvalidOption) {
+			t.Fatal(err)
+		}
+	})
+}

@@ -86,3 +86,21 @@ func TestStoreConfig(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func FuzzStoreURL(f *testing.F) {
+	for _, base := range []string{"/barcodes", "https://example.test/", "//external.test/", "/path?query"} {
+		f.Add(base)
+	}
+	f.Fuzz(func(t *testing.T, base string) {
+		p, err := New(StoreURL(base))
+		if err != nil {
+			if !errors.Is(err, barcode.ErrInvalidOption) {
+				t.Fatal(err)
+			}
+			return
+		}
+		if p.base != base || strings.ContainsAny(base, "?#\\") || strings.HasPrefix(base, "//") {
+			t.Fatalf("unexpected stored URL %q", p.base)
+		}
+	})
+}

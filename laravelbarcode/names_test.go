@@ -1,6 +1,11 @@
 package laravelbarcode
 
-import "testing"
+import (
+	"errors"
+	"github.com/bowerbird-si/laravel-go-barcode"
+	"strings"
+	"testing"
+)
 
 func TestStorageSlug(t *testing.T) {
 	for input, want := range map[string]string{
@@ -39,4 +44,25 @@ func TestStorageNames(t *testing.T) {
 			t.Fatalf("accepted unsafe name %q", custom)
 		}
 	}
+}
+
+func FuzzStorageName(f *testing.F) {
+	f.Add("../label-42.PNG", "SKU 1042")
+	f.Add(`nested\card-9.jpeg`, "Straße")
+	f.Add("", "Café / SKU.42")
+	f.Fuzz(func(t *testing.T, custom, code string) {
+		if len(custom)+len(code) > 4096 {
+			return
+		}
+		name, err := storageName(custom, code, ".png")
+		if err != nil {
+			if !errors.Is(err, barcode.ErrInvalidOption) {
+				t.Fatal(err)
+			}
+			return
+		}
+		if name == ".png" || strings.ContainsAny(name, `/\`) || !strings.HasSuffix(name, ".png") || len(name) > 255 {
+			t.Fatalf("unusable storage name %q", name)
+		}
+	})
 }

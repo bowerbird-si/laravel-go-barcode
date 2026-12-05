@@ -107,6 +107,9 @@ func (p Package) store(name string, data []byte) (Stored, error) {
 	if err := file.Chmod(0644); err != nil {
 		return Stored{}, err
 	}
+	if err := file.Sync(); err != nil {
+		return Stored{}, err
+	}
 	if err := file.Close(); err != nil {
 		return Stored{}, err
 	}
