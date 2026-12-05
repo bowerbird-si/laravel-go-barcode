@@ -25,7 +25,7 @@ func (m Matrix) At(x, y int) bool {
 }
 
 // Generator2D encodes matrix barcodes.
-type Generator2D struct{}
+type Generator2D struct{ options renderOptions }
 
 // Encode encodes a matrix symbol, as used by PHP's DNS2D render methods.
 func (Generator2D) Encode(code string, typ Type2D) (Matrix, error) {

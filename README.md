@@ -87,11 +87,11 @@ See the [guide](docs/index.md).
 <!-- kit:compatibility -->
 | Module | Framework | Go |
 | --- | --- | --- |
-| `github.com/bowerbird-si/laravel-go-barcode` | none | 1.27 |
+| `github.com/bowerbird-si/laravel-go-barcode` | `go.laravel.com` v0.2.0 | 1.27 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-10 tests · 205 PHP fixtures · 4 fuzz targets (counted by `kit readme`)
+19 tests · 205 PHP fixtures · 4 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing

@@ -88,7 +88,7 @@ func (b *Bars) add(width, y, height int, dark bool) {
 }
 
 // Generator1D encodes linear barcodes.
-type Generator1D struct{}
+type Generator1D struct{ options renderOptions }
 
 // Encode encodes a linear symbol, as used by PHP's DNS1D render methods.
 func (Generator1D) Encode(code string, typ Type1D) (Bars, error) {
@@ -99,6 +99,12 @@ func (Generator1D) Encode(code string, typ Type1D) (Bars, error) {
 		return Bars{}, &CodeError{Type: typ.String(), Offset: -1, Reason: "input exceeds the linear byte limit", cause: ErrDataTooLong}
 	}
 	switch typ {
+	case C39, C39Plus, C39E, C39EPlus:
+		return encodeCode39(code, typ)
+	case C93:
+		return encodeCode93(code)
+	case C128, C128A, C128B, C128C:
+		return encodeCode128(code, typ)
 	case Pharma, Pharma2T:
 		return encodePharma(code, typ)
 	case MSI, MSIPlus:

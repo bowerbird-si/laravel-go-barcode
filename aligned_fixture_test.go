@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"image/jpeg"
 	"os"
 	"testing"
 
@@ -13,6 +14,8 @@ import (
 )
 
 type verdictInput struct {
+	Padding int
+	W, H    float64
 	Code    string
 	Type    string
 	TypeHex string `json:"type_hex"`
@@ -39,13 +42,6 @@ func TestAlignedBarcodeVerdicts(t *testing.T) {
 		switch filename {
 		case "files_and_errors":
 			checks = map[string]func(*testing.T, verdictInput){
-				"file-1d-png-path-default-slug":          pendingFixture("storage unavailable; want sku-1042.png"),
-				"file-1d-png-path-custom-sanitized":      pendingFixture("storage unavailable; want label-42.png"),
-				"file-1d-jpg-path-custom-jpeg-ext":       pendingFixture("storage unavailable; want card-9.jpg"),
-				"file-1d-png-uri":                        pendingFixture("storage unavailable; want https://example.test/barcodes/uri-1d-1.png"),
-				"file-1d-jpg-uri":                        pendingFixture("storage unavailable; want https://example.test/barcodes/uri-1d-2.jpg"),
-				"file-2d-png-path-default-slug":          pendingFixture("storage unavailable; want httpsexampletestitem7qrcode.png and exact module bounds"),
-				"file-2d-png-path-custom-filename":       pendingFixture("storage unavailable; want item-7.png and exact module bounds"),
 				"file-2d-png-uri":                        pendingFixture("storage unavailable; want https://example.test/barcodes/dm-uri-1datamatrix.png and exact module bounds"),
 				"file-2d-png-path-same-symbol-in-memory": pendingFixture("storage unavailable; want dm-sample-12345datamatrix.png and exact module bounds"),
 				"err-wrong-check-digit-nonzero":          checkFixtureDigit(1),
@@ -54,8 +50,8 @@ func TestAlignedBarcodeVerdicts(t *testing.T) {
 			}
 		case "1d_core":
 			checks = map[string]func(*testing.T, verdictInput){
-				"c39-svg-negative-padding":     pendingFixture("renderer unavailable; want ErrInvalidOption"),
-				"upca-jpg-showcode-non-retail": pendingFixture("renderer unavailable; want 190 × 44 JPEG with one centered label"),
+				"c39-svg-negative-padding":     checkNegativeFixturePadding,
+				"upca-jpg-showcode-non-retail": checkUPCJPEGFixture,
 			}
 		case "2d":
 			checks = map[string]func(*testing.T, verdictInput){
@@ -142,5 +138,46 @@ func checkFixtureMacroInvalid(t *testing.T, in verdictInput) {
 	}
 	if _, err := ParseType2D(string(spec)); !errors.Is(err, ErrInvalidOption) {
 		t.Fatalf("expected ErrInvalidOption, got %v", err)
+	}
+}
+
+func checkNegativeFixturePadding(t *testing.T, in verdictInput) {
+	if _, err := New1D(Padding(in.Padding)); !errors.Is(err, ErrInvalidOption) {
+		t.Fatalf("expected ErrInvalidOption, got %v", err)
+	}
+}
+
+func checkUPCJPEGFixture(t *testing.T, in verdictInput) {
+	typ, err := ParseType1D(in.Type)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g, err := New1D(BarWidth(in.W), Height(in.H), ShowCode(true))
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := g.JPEG(in.Code, typ)
+	if err != nil {
+		t.Fatal(err)
+	}
+	img, err := jpeg.Decode(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if img.Bounds().Dx() != 190 || img.Bounds().Dy() != 44 {
+		t.Fatalf("JPEG bounds = %v, want 190 × 44", img.Bounds())
+	}
+	left, right := 190, -1
+	for y := 33; y < 44; y++ {
+		for x := 0; x < 190; x++ {
+			r, _, _, _ := img.At(x, y).RGBA()
+			if r < 0x8000 {
+				left = min(left, x)
+				right = max(right, x)
+			}
+		}
+	}
+	if right-left < 70 || left+right < 185 || left+right > 195 {
+		t.Fatalf("expected a single centered label, got dark pixels from %d to %d", left, right)
 	}
 }
