@@ -205,7 +205,9 @@ func checkLinearRaster(t *testing.T, c linearOracle, data []byte, format Format)
 			t.Fatalf("label band = %d–%d, want %v", end-13, end-1, band)
 		}
 	}
-	if len(c.Expected.HRIBand) == 0 && len(c.Expected.BarBounds) == 4 {
+	hasLabel := len(c.Expected.HRIBand) != 0
+	// EAN-8 label groups lie entirely between its full-height outside guards.
+	if (!hasLabel || c.ID == "ean8-png-retail-hri") && len(c.Expected.BarBounds) == 4 {
 		bounds := [4]int{im.Bounds().Dx(), im.Bounds().Dy(), -1, -1}
 		count, tolerance := 0, 0
 		if format == JPEGFormat {
@@ -232,7 +234,7 @@ func checkLinearRaster(t *testing.T, c linearOracle, data []byte, format Format)
 				t.Fatalf("bar bounds = %v, want %v", bounds, c.Expected.BarBounds)
 			}
 		}
-		if format == PNGFormat && count != c.Expected.BarPixels {
+		if format == PNGFormat && !hasLabel && count != c.Expected.BarPixels {
 			t.Fatalf("bar pixel count = %d, want %d", count, c.Expected.BarPixels)
 		}
 	}

@@ -49,8 +49,8 @@ func TestMatrixFixturePayloads(t *testing.T) {
 				t.Fatal(err)
 			}
 			fields := strings.Split(entry.Input.Type, ",")
-			switch typ.(type) {
-			case pdfType:
+			switch strings.ToUpper(fields[0]) {
+			case "PDF417":
 				res := decodePDF417(t, code, typ)
 				if res.Text != expectedMatrixReaderText(code) {
 					t.Fatalf("payload = %q, want %q", res.Text, code)
@@ -63,7 +63,7 @@ func TestMatrixFixturePayloads(t *testing.T) {
 				if got := fmt.Sprint(res.Metadata[zxing.MetadataErrorCorrectionLevel]); got != wantECC {
 					t.Fatalf("ECC = %q, want %q", got, wantECC)
 				}
-			case qrType:
+			case "QRCODE":
 				decoded := decodeGoZXingMatrix(t, code, typ, qrcode.NewQRCodeReader())
 				if decoded.GetText() != expectedMatrixReaderText(code) {
 					t.Fatalf("payload = %q, want %q", decoded.GetText(), code)
@@ -78,7 +78,7 @@ func TestMatrixFixturePayloads(t *testing.T) {
 				if segments, ok := decoded.GetResultMetadata()[gozxing.ResultMetadataType_BYTE_SEGMENTS].([][]byte); ok && !bytes.Equal(bytes.Join(segments, nil), []byte(code)) {
 					t.Fatalf("QR byte payload = %x, want %x", segments, code)
 				}
-			case dataMatrixType:
+			case "DATAMATRIX":
 				decoded := decodeGoZXingMatrix(t, code, typ, datamatrix.NewDataMatrixReader())
 				eci := byte(0)
 				for i := range len(code) {
@@ -100,6 +100,8 @@ func TestMatrixFixturePayloads(t *testing.T) {
 				if !bytes.HasPrefix(decoded.GetRawBytes(), []byte{241, eci + 1, 231}) || !ok || !bytes.Equal(bytes.Join(segments, nil), []byte(code)) {
 					t.Fatalf("incorrect ECI or byte payload for assignment %d", eci)
 				}
+			default:
+				t.Fatalf("unexpected fixture type %q", fields[0])
 			}
 		})
 	}
