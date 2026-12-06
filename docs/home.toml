@@ -1,0 +1,66 @@
+tagline = "Go port of milon/barcode: 1D and 2D barcodes as SVG, HTML, PNG or JPEG for Go and Laravel for Go"
+lead = "Generates all 31 linear symbologies of the PHP package and QR Code, Data Matrix and PDF417, including Macro PDF417. Output is checked against 205 fixtures recorded by running the PHP package. The root `barcode` package has no web framework dependency, and `laravelbarcode` adds Laravel for Go services, template functions, responses and file storage."
+install = "go get github.com/bowerbird-si/laravel-go-barcode@v0.1.0"
+
+[[feature]]
+title = "Checked against PHP"
+text = "The parity tests use 205 fixtures from milon/barcode v13.6.0. Given the same grid, matrix SVG and HTML are byte-identical to PHP's, and independently generated symbols are decoded back to the input."
+
+[[feature]]
+title = "31 linear symbologies and 3 matrix ones"
+text = "Code 39, Code 93, Code 128, GS1-128, EAN and UPC, 2 of 5, MSI, postal codes, Codabar, Code 11 and Pharmacode, plus QR Code, Data Matrix and PDF417."
+
+[[feature]]
+title = "SVG, HTML, PNG and JPEG"
+text = "Generate SVG, HTML and PNG for linear and matrix symbols, and JPEG for linear symbols."
+
+[[feature]]
+title = "No framework needed"
+text = "The root `barcode` package builds immutable generators with options and has no web framework dependency."
+
+[[feature]]
+title = "Laravel for Go package"
+text = "`laravelbarcode` adds services, template functions, responses and file storage to a Laravel for Go application."
+
+[[feature]]
+title = "Stricter than PHP"
+text = "Label text is escaped, CSS colours are validated and negative padding is an error. Input length, canvas size and logo size have fixed limits that are checked before anything is allocated."
+
+[[example]]
+title = "An SVG label and a QR Code data URI"
+text = "Build a linear generator, render Code 128 as inline SVG, then render a QR Code with high error correction as a PNG data URI."
+lang = "go"
+code = '''
+package barcode_test
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/bowerbird-si/laravel-go-barcode"
+)
+
+func Example() {
+	generator, err := barcode.New1D(barcode.InlineSVG(true), barcode.Padding(10))
+	if err != nil {
+		panic(err)
+	}
+	svg, err := generator.SVG("SKU-1042", barcode.C128)
+	if err != nil {
+		panic(err)
+	}
+	qr, err := barcode.QR(barcode.QRErrorCorrection(barcode.QRHigh))
+	if err != nil {
+		panic(err)
+	}
+	uri, err := (barcode.Generator2D{}).DataURI("https://example.test/item/7", qr, barcode.PNGFormat)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(strings.HasPrefix(string(svg), "<svg "))
+	fmt.Println(strings.HasPrefix(uri, "data:image/png;base64,"))
+	// Output:
+	// true
+	// true
+}
+'''

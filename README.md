@@ -159,7 +159,7 @@ takes the default render options and, for stored files, an existing directory an
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-36 tests · 205 PHP fixtures · 11 fuzz targets (counted by `kit readme`)
+43 tests · 205 PHP fixtures · 11 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing
