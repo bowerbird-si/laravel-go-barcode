@@ -1,6 +1,6 @@
 tagline = "Go port of milon/barcode: 1D and 2D barcodes as SVG, HTML, PNG or JPEG for Go and Laravel for Go"
 lead = "Generates all 31 linear symbologies of the PHP package and QR Code, Data Matrix and PDF417, including Macro PDF417. Output is checked against 205 fixtures recorded by running the PHP package. The root `barcode` package has no web framework dependency, and `laravelbarcode` adds Laravel for Go services, template functions, responses and file storage."
-install = "go get github.com/bowerbird-si/laravel-go-barcode@v0.1.0"
+install = "go get github.com/bowerbird-si/laravel-go-barcode"
 
 [[feature]]
 title = "Checked against PHP"
@@ -63,4 +63,27 @@ func Example() {
 	// true
 	// true
 }
+'''
+
+[[example]]
+title = "Serve a PNG barcode from a Laravel for Go route"
+text = "Use `laravelbarcode.Response1D` to render with your application's defaults and return the matching content type."
+lang = "go"
+code = '''
+router.Get("/barcode.png", func(r *web.Request) *web.Response {
+	resp, err := laravelbarcode.Response1D(r.Context(), "SKU-1042", barcode.C128, barcode.PNGFormat)
+	if err != nil {
+		return web.Fail(err)
+	}
+	return resp
+})
+'''
+
+[[example]]
+title = "Render barcodes in Go templates"
+text = "Use the registered template helpers for inline SVG, HTML, or PNG data URIs."
+lang = "html"
+code = '''
+{{ barcode1D "SKU-1042" "C128" }}
+<img src="{{ barcode2DSrc "https://example.test/item/7" "QRCODE,H" }}" alt="QR code">
 '''
