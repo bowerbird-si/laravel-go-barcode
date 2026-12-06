@@ -12,12 +12,10 @@ including Macro PDF417. The root package `barcode` has no web framework dependen
 `laravelbarcode` subpackage adds Laravel for Go services, template functions, responses and file
 storage. Output is checked against fixtures recorded by running the PHP package.
 
-**Status:** pre-release. The first release is v0.1.0.
-
 ## Quick start
 
 ```sh
-go get github.com/bowerbird-si/laravel-go-barcode
+go get github.com/bowerbird-si/laravel-go-barcode@v0.1.0
 ```
 
 ```go
