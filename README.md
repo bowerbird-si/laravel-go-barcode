@@ -160,6 +160,13 @@ takes the default render options and, for stored files, an existing directory an
 43 tests · 205 PHP fixtures · 11 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
+<!-- kit:related -->
+## Related packages
+
+- [`laravel-rust-barcode`](https://github.com/bowerbird-si/laravel-rust-barcode) ([docs](https://oss.bowerbird.si/barcode/)): the Rust version of this package.
+- [`laravel-go-qrcode`](https://github.com/bowerbird-si/laravel-go-qrcode) ([docs](https://oss.bowerbird.si/go-qrcode/)): styled QR codes with logos, gradients and Wi-Fi or vCard payloads.
+<!-- /kit:related -->
+
 ## Contributing
 
 Issues and pull requests are welcome, of any size: bug reports, failing test cases, docs fixes, new
