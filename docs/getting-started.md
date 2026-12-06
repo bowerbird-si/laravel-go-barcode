@@ -331,3 +331,9 @@ the target, so a reader never sees half a file. The stored bytes are the same as
 for the same symbol and options.
 
 Supply custom basenames from trusted application code. If a web server serves the storage directory, configure it to serve files as static content.
+
+## Next steps
+
+- Copy tested SVG, PNG, PDF417, and Laravel recipes from the [Cookbook](cookbook.md).
+- Look up sentinel errors, alphabet rules, and canvas limits in [Troubleshooting](troubleshooting.md).
+- Map `milon/barcode` calls to Go options in [Migrating from PHP](migrating-from-php.md).

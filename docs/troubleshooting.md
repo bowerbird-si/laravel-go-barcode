@@ -118,3 +118,9 @@ Rendering adds no quiet zone unless you ask for one. A scanner needs blank space
 - **File names.** The default name is a slug of the code, and of the type string for matrix symbols. Other scripts than Latin-1 and Latin Extended-A are dropped, and two codes can give the same slug. The second write replaces the first. Pass your own name for anything that isn't plain ASCII, and never build it from untrusted text.
 - **Template functions.** `barcode1D`, `barcode1DHTML`, `barcode1DSrc` and their `2D` forms return an error when the code or type string is invalid, and the template fails to render.
 - **Generators are values.** `From1D(ctx)` and `From2D(ctx)` return copies. Change them with `With`, which returns another copy, and never expect one request's options to reach the next.
+
+## Next steps
+
+- Review generator options and Laravel helpers in [Getting started](getting-started.md).
+- Copy tested rendering workflows from the [Cookbook](cookbook.md).
+- Compare `milon/barcode` differences in [Migrating from PHP](migrating-from-php.md).

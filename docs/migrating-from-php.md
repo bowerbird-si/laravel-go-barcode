@@ -2,6 +2,25 @@
 
 This page lists each milon/barcode call with its Go equivalent, and the places where the Go port behaves differently.
 
+## Side-by-side example
+
+PHP (`milon/barcode`):
+
+```php
+$svg = DNS1D::getBarcodeSVG('SKU-1042', 'C128', 2, 40);
+$qr = DNS2D::getBarcodePNG('https://example.test/item/7', 'QRCODE,H');
+```
+
+Go (`laravel-go-barcode`):
+
+```go
+gen1D, err := barcode.New1D(barcode.BarWidth(2), barcode.Height(40))
+svg, err := gen1D.SVG("SKU-1042", barcode.C128)
+
+qrType, err := barcode.QR(barcode.QRErrorCorrection(barcode.QRHigh))
+qrPNG, err := (barcode.Generator2D{}).PNG("https://example.test/item/7", qrType)
+```
+
 In PHP the size, colour and text settings are positional arguments of each call. In Go they are options
 of a generator (`barcode.New1D`, `barcode.New2D`) or of one call (`With`, or the trailing options of the
 `laravelbarcode` functions). In the table, `gen` is a `barcode.Generator1D` or `Generator2D`, and `ctx`
@@ -123,3 +142,9 @@ Each of these is deliberate. `design/SPEC.md` in the repository, section 9, spec
   rejected, and each file is written to a temporary file and renamed into place.
 - **Errors are typed.** The check-digit error always names both digits; PHP's message leaves out a digit
   that is 0 and swaps the two.
+
+## Next steps
+
+- Review every symbology, option, and Laravel helper in [Getting started](getting-started.md).
+- Copy tested label, QR, and storage recipes from the [Cookbook](cookbook.md).
+- Look up sentinel errors and alphabet rules in [Troubleshooting](troubleshooting.md).
