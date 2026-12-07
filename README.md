@@ -151,9 +151,9 @@ takes the default render options and, for stored files, an existing directory an
 ## Compatibility
 
 <!-- kit:compatibility -->
-| Module | Framework | Go |
-| --- | --- | --- |
-| `github.com/bowerbird-si/laravel-go-barcode` | `go.laravel.com` v0.2.0 | 1.27.0 |
+| Module | Framework | Lowest supported | Latest tested | Go |
+| --- | --- | --- | --- | --- |
+| `github.com/bowerbird-si/laravel-go-barcode` | `go.laravel.com` v0.2.0 | v0.2.0 | v0.2.0 | 1.27.0 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
