@@ -66,7 +66,7 @@ Follows [milon/barcode](https://github.com/milon/barcode) v13.6.0 (commit `aff97
 | --- | --- | --- | --- | --- | --- | --- |
 | full | 75 | 62 | 13 | 0 | 205 | 2026-12-05 |
 
-Every ability is listed in [`parity.toml`](parity.toml), with the tests that cover it or the reason it differs.
+Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/laravel-go-barcode/blob/main/parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
 
 ## Differences from PHP
