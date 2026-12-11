@@ -1,6 +1,6 @@
 tagline = "Go port of milon/barcode: 1D and 2D barcodes as SVG, HTML, PNG or JPEG for Go and Laravel for Go"
 lead = "Generates all 31 linear symbologies of the PHP package and QR Code, Data Matrix and PDF417, including Macro PDF417. Output is checked against 205 fixtures recorded by running the PHP package. The root `barcode` package has no web framework dependency, and `laravelbarcode` adds Laravel for Go services, template functions, responses and file storage."
-install = "go get github.com/bowerbird-si/laravel-go-barcode"
+install = "go get github.com/bowerbird-si/laravel-go-barcode@v0.2.0"
 
 [[feature]]
 title = "Checked against PHP"

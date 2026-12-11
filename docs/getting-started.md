@@ -5,10 +5,10 @@ This page shows how to install laravel-go-barcode, render barcodes in each forma
 ## Install
 
 ```sh
-go get github.com/bowerbird-si/laravel-go-barcode
+go get github.com/bowerbird-si/laravel-go-barcode@v0.2.0
 ```
 
-The module needs Go 1.27. The `laravelbarcode` subpackage needs `go.laravel.com` v0.2.0.
+The module needs Go 1.27. The `laravelbarcode` subpackage needs `go.laravel.com` v0.3.0.
 
 ## A linear barcode
 

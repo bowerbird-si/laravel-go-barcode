@@ -15,7 +15,7 @@ storage. Output is checked against fixtures recorded by running the PHP package.
 ## Quick start
 
 ```sh
-go get github.com/bowerbird-si/laravel-go-barcode@v0.1.0
+go get github.com/bowerbird-si/laravel-go-barcode@v0.2.0
 ```
 
 ```go
@@ -140,7 +140,7 @@ header and a notice in `NOTICE`). Section 0.1 of the specification has the detai
 ## Installation and configuration
 
 ```sh
-go get github.com/bowerbird-si/laravel-go-barcode
+go get github.com/bowerbird-si/laravel-go-barcode@v0.2.0
 ```
 
 The root package needs no configuration: build a generator with `barcode.New1D` or `barcode.New2D`
@@ -153,7 +153,7 @@ takes the default render options and, for stored files, an existing directory an
 <!-- kit:compatibility -->
 | Module | Framework | Lowest supported | Latest tested | Go |
 | --- | --- | --- | --- | --- |
-| `github.com/bowerbird-si/laravel-go-barcode` | `go.laravel.com` v0.2.0 | v0.2.0 | v0.2.0 | 1.27.0 |
+| `github.com/bowerbird-si/laravel-go-barcode` | `go.laravel.com` v0.3.0 | v0.3.0 | v0.3.0 | 1.27.0 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
