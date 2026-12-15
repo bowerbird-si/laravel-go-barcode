@@ -1,6 +1,6 @@
 # laravel-go-barcode
 
-Go port of [milon/barcode](https://github.com/milon/barcode): 1D and 2D barcodes as SVG, HTML and PNG, and 1D barcodes as JPEG, for Go and Laravel for Go.
+Independent Go implementation of the behaviour of [`milon/barcode`](https://github.com/milon/barcode): 1D and 2D barcodes as SVG, HTML and PNG, and 1D barcodes as JPEG, for Go and Laravel for Go.
 
 The module has two packages:
 
