@@ -9,7 +9,7 @@ require (
 	github.com/faustbrian/go-barcode v1.0.1
 	github.com/krobertson/go-qr v0.0.0-20250209074705-9e6387c2227b
 	github.com/makiuchi-d/gozxing v0.1.1
-	go.laravel.com v0.3.0
+	go.laravel.com v0.4.0
 	golang.org/x/image v0.48.0
 	golang.org/x/text v0.44.0
 )
